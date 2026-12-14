@@ -1,0 +1,49 @@
+{
+  "format": "warrior_road_life/squad",
+  "version": 1,
+  "squad": {
+    "name": "IRONWARDENS",
+    "leader": "STANDARD",
+    "formation": "line",
+    "doctrine": {
+      "team_priority": 100,
+      "combat_priority": 85,
+      "loot_priority": 30,
+      "survival_priority": 95,
+      "extraction_priority": 90,
+      "finish_hostiles": true,
+      "protect_allies_before_loot": true,
+      "verify_defeat_before_secure": true,
+      "never_abandon_member": true,
+      "loot_suspended_during_combat": true,
+      "retreat_on_unacceptable_risk": true
+    },
+    "members": [
+      {
+        "file": "AEGIS.warrior",
+        "role": "Tank / Shield-wall / Interceptor",
+        "order": 1
+      },
+      {
+        "file": "STANDARD.warrior",
+        "role": "Banner-bearer / Squad Leader",
+        "order": 2
+      },
+      {
+        "file": "BULWARK.warrior",
+        "role": "Guardian / Bodyguard / Rear-guard",
+        "order": 3
+      },
+      {
+        "file": "LUMEN.warrior",
+        "role": "Support / Light-mender / Enabler",
+        "order": 4
+      },
+      {
+        "file": "SENTINEL.warrior",
+        "role": "Overwatch / Marksman / Threat-detection",
+        "order": 5
+      }
+    ]
+  }
+}
