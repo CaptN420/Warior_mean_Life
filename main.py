@@ -23,6 +23,7 @@ from CORE.recruitment import recruitment_price, get_recruit_config
 from CORE.housing import CapacityError, TransferError
 from CORE.genome_evolution import GenomeEvolution
 from CORE.shop import ShopError, sell_price
+from CORE.mining import MineExpedition, MineError
 from CORE.transfer.raid_warrior import load_raid_warrior, load_raid_warrior_file, RaidWarriorError
 from CORE.dead_pool import RevivalError
 
@@ -1064,11 +1065,61 @@ def laboratory_create():
         current.laboratories.assign(warrior, lab.lab_id)
     persist_world()
     return jsonify({"ok": True, "lab": lab.to_dict()})
+@app.post("/api/laboratories/<lab_id>/crossover")
+def laboratory_crossover(lab_id):
+    """Manual crossover performed inside a laboratory.
+
+    Pick two parents and an evolution mode; the lab breeds the offspring,
+    adds it to the Ludus, and records the experiment in the lab history.
+    Body: {parent_a, parent_b, name?, evolution_mode?, intensity?, mutation_rate?}
+    """
+    current = bootstrap()
+    lab = current.laboratories.get(lab_id)
+    if lab is None:
+        return jsonify({"error": "Laboratory not found"}), 404
+    body = request.get_json(silent=True) or {}
+    roster = all_warriors()
+    parent_a = roster.get(body.get("parent_a"))
+    parent_b = roster.get(body.get("parent_b"))
+    if not parent_a or not parent_b:
+        return jsonify({"error": "Both parents must exist"}), 404
+    if parent_a.id == parent_b.id:
+        return jsonify({"error": "A Warrior cannot crossover with itself"}), 400
+    try:
+        child = breed(parent_a, parent_b, body.get("name", "LAB_DESCENDANT"),
+                      mutation_rate=float(body.get("mutation_rate", .05)),
+                      evolution_mode=body.get("evolution_mode"),
+                      intensity=float(body.get("intensity", .5)))
+    except (ValueError, OverflowError, RuntimeError) as exc:
+        return jsonify({"error": str(exc)}), 400
+    try:
+        slot = ludus.add(child)
+    except (ValueError, OverflowError) as exc:
+        return jsonify({"error": f"Offspring could not join the Ludus: {exc}"}), 400
+    try:
+        current.add_warrior(child)
+    except Exception:
+        ludus.remove(slot)
+        raise
+    entry = lab.record("manual_crossover", child.id, "offspring_created",
+                       {"parent_a": parent_a.id, "parent_b": parent_b.id,
+                        "parent_a_name": parent_a.identity.name,
+                        "parent_b_name": parent_b.identity.name,
+                        "evolution_mode": body.get("evolution_mode") or "default",
+                        "intensity": float(body.get("intensity", .5)),
+                        "child_name": child.identity.name},
+                       genome_version=child.genome.version)
+    persist_world()
+    return jsonify({"status": "born", "slot": slot, "lab_id": lab_id,
+                    "warrior": current._warrior_status(child), "lab_entry": entry})
 
 @app.get("/api/shop")
 def shop_overview():
     current = bootstrap()
-    payload: dict = {"gold": current.treasury.gold, "stock": current.shop.stock()}
+    payload: dict = {"gold": current.treasury.gold, "stock": current.shop.stock(),
+                     "whisper_unlocked": current.shop.whisper_unlocked}
+    if current.shop.whisper_unlocked:
+        payload["secret_stock"] = current.shop.secret_stock()
     warrior_id = request.args.get("warrior_id")
     if warrior_id:
         warrior = all_warriors().get(warrior_id)
@@ -1112,6 +1163,65 @@ def shop_sell():
         result = current.shop.sell(warrior, str(body.get("item_id", "")))
     except (ShopError, EconomyError) as exc:
         return jsonify({"error": str(exc)}), 400
+    persist_world()
+    return jsonify(result)
+# ------------------------------------------------ the whisperer (secret stock)
+@app.post("/api/shop/whisper")
+def shop_whisper():
+    """Say the hidden passphrase to the hooded whisperer by the back wall.
+    The correct words reveal the secret stock (Legendary items)."""
+    current = bootstrap()
+    body = request.get_json(silent=True) or {}
+    result = current.shop.whisper(str(body.get("passphrase", "")))
+    persist_world()
+    return jsonify(result)
+@app.post("/api/shop/buy-secret")
+def shop_buy_secret():
+    """Buy from the secret stock. Requires the whisperer to be appeased."""
+    current = bootstrap()
+    if not current.shop.whisper_unlocked:
+        return jsonify({"error": "The whisperer has not revealed the secret stock yet"}), 403
+    body = request.get_json(silent=True) or {}
+    warrior = all_warriors().get(str(body.get("warrior_id", "")))
+    if not warrior: return jsonify({"error": "Warrior not found"}), 404
+    try:
+        quantity = int(body.get("quantity", 1))
+        result = current.shop.buy_secret(warrior, str(body.get("catalog_id", "")), quantity)
+    except KeyError:
+        return jsonify({"error": "Unknown catalog item"}), 404
+    except (ShopError, EconomyError) as exc:
+        return jsonify({"error": str(exc)}), 400
+    except (TypeError, ValueError) as exc:
+        return jsonify({"error": f"Invalid request: {exc}"}), 400
+    persist_world()
+    return jsonify(result)
+# ------------------------------------------------ mines
+@app.post("/api/mine")
+def launch_mine():
+    """Send a crew of 1-5 Warriors down the mine shafts.
+
+    Each dug step strikes an event: ore vein (gold value), empty rock, gas
+    pocket (injury), cave-in (injury or death), rare gem. Ore value is
+    deposited to the treasury with source="mining". Deterministic per call.
+    """
+    current = bootstrap()
+    body = request.get_json(silent=True) or {}
+    ids = body.get("warrior_ids", [])
+    roster = all_warriors()
+    team = [roster.get(wid) for wid in ids]
+    if any(w is None for w in team):
+        return jsonify({"error": "Unknown Warrior in mining crew"}), 404
+    mining = MineExpedition(seed=current.rng.randrange(1, 2**31))
+    try:
+        result = mining.mine(team, int(body.get("depth", 20)))
+    except MineError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except (TypeError, ValueError) as exc:
+        return jsonify({"error": f"Invalid request: {exc}"}), 400
+    if result["gold_value"] > 0:
+        current.treasury.deposit(result["gold_value"], source="mining",
+                                 note=f"Mine haul: {len(result['survivors'])} survivor(s)")
+    result["gold"] = current.treasury.gold
     persist_world()
     return jsonify(result)
 

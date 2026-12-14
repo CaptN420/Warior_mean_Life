@@ -50,6 +50,7 @@ class WorldStateStore:
             "ecosystem": {
                 "housing": simulation.housing.to_dict(),
                 "shop_spawn": simulation.shop_spawn.to_dict(),
+                "shop": simulation.shop.to_dict(),
                 "social": {"log": simulation.social_sim.social_log.to_dict(),
                            "relationships": simulation.social_sim.relationships.to_dict()},
                 "laboratories": simulation.laboratories.to_dict(),
@@ -121,6 +122,9 @@ class WorldStateStore:
                     simulation.infection_system.events = [e for e in events if isinstance(e, dict)][-200:]
         simulation.shop = LudusShop(simulation.treasury, simulation.inventory_manager,
                                     spawn=simulation.shop_spawn)
+        if isinstance(eco, dict):
+            # Whisperer unlock persists; legacy saves start locked.
+            simulation.shop.whisper_unlocked = bool((eco.get("shop") or {}).get("whisper_unlocked", False))
         return simulation, ludus, training_pool, vault, deleted_log
 
     @staticmethod

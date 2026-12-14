@@ -21,6 +21,15 @@ from EQUIPMENT.items import catalog as _catalog
 
 SELL_RATE = 0.5
 
+# The hidden passphrase of the shop's whisperer. Saying it (whispered, not
+# shouted) reveals the secret stock: Legendary items the shop never displays.
+PASSPHRASE = "silence brotha they lisent"
+
+
+def _normalize_passphrase(text: str) -> str:
+    """Whitespace-insensitive, case-insensitive comparison of the passphrase."""
+    return " ".join(str(text or "").split()).casefold()
+
 
 class ShopError(EconomyError):
     """Shop-level validation failure (not owned, not sellable, bad quantity...)."""
@@ -39,10 +48,48 @@ class LudusShop:
     backward compatible for existing saves and tests.
     """
 
-    def __init__(self, treasury: LudusTreasury, inventory: InventoryManager, spawn=None):
+    def __init__(self, treasury: LudusTreasury, inventory: InventoryManager, spawn=None,
+                 whisper_unlocked: bool = False):
         self.treasury = treasury
         self.inventory = inventory
         self.spawn = spawn
+        self.whisper_unlocked = bool(whisper_unlocked)
+
+    # ------------------------------------------------------- whisperer secret
+    def whisper(self, passphrase: str) -> Dict[str, Any]:
+        """Say the hidden passphrase to the hooded whisperer by the back wall.
+
+        The correct words unlock the secret stock (Legendary items the shop
+        never displays). Wrong words do nothing at all — no penalty, no hint.
+        """
+        if _normalize_passphrase(passphrase) == _normalize_passphrase(PASSPHRASE):
+            self.whisper_unlocked = True
+            return {"whispered": True, "unlocked": True,
+                    "secret_stock": self.secret_stock()}
+        return {"whispered": False, "unlocked": self.whisper_unlocked,
+                "reason": "The hooded figure says nothing. The words were not right."}
+
+    def secret_stock(self) -> List[Dict[str, Any]]:
+        """Legendary items, revealed only after the whisperer is appeased."""
+        if not self.whisper_unlocked:
+            return []
+        definitions = [definition for definition in _catalog.CATALOG.values()
+                       if definition.rarity == "Legendary"]
+        return self._stock_dicts(definitions)
+
+    def buy_secret(self, warrior, catalog_id: str, quantity: int = 1) -> Dict[str, Any]:
+        """Buy a secret-stock item. Requires the whisperer to be appeased."""
+        if not self.whisper_unlocked:
+            raise ShopError("The whisperer has not revealed the secret stock yet")
+        definition = _catalog.get(catalog_id)  # KeyError -> caller maps to 404
+        quantity = int(quantity)
+        if quantity < 1:
+            raise ShopError("Quantity must be >= 1")
+        return self._purchase(warrior, definition, quantity, source="shop_secret_buy")
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Persisted shop state (whisperer unlock only; stock is derived)."""
+        return {"whisper_unlocked": self.whisper_unlocked}
 
     # ------------------------------------------------------------------ reads
     def _stock_dicts(self, definitions: List[_catalog.CatalogItem]) -> List[Dict[str, Any]]:
@@ -95,6 +142,24 @@ class LudusShop:
                 "restock_count": self.spawn.restock_count}
 
     # ------------------------------------------------------------------- buy
+    def _purchase(self, warrior, definition: _catalog.CatalogItem, quantity: int,
+                  source: str = "shop_buy") -> Dict[str, Any]:
+        """Shared atomic purchase: withdraw gold once, then register items."""
+        total_cost = definition.value * quantity
+        self.treasury.withdraw(total_cost, source=source,
+                               note=f"Buy {quantity}x {definition.name}",
+                               warrior_id=warrior.id)
+        purchased: List[Dict[str, Any]] = []
+        for _ in range(quantity):
+            item = _catalog.build_item(definition.catalog_id, str(uuid.uuid4()), warrior.id)
+            self.inventory.register_item(item)
+            warrior.inventory_items[item.item_id] = item.to_dict()
+            warrior.inventory[item.name] = warrior.inventory.get(item.name, 0) + 1
+            purchased.append(item.to_dict())
+        return {"status": "purchased", "catalog_id": definition.catalog_id,
+                "name": definition.name, "quantity": quantity, "cost": total_cost,
+                "gold": self.treasury.gold, "items": purchased}
+
     def buy(self, warrior, catalog_id: str, quantity: int = 1) -> Dict[str, Any]:
         """Buy `quantity` units of a catalog item for the warrior.
 
@@ -109,20 +174,7 @@ class LudusShop:
         quantity = int(quantity)
         if quantity < 1:
             raise ShopError("Quantity must be >= 1")
-        total_cost = definition.value * quantity
-        self.treasury.withdraw(total_cost, source="shop_buy",
-                               note=f"Buy {quantity}x {definition.name}",
-                               warrior_id=warrior.id)
-        purchased: List[Dict[str, Any]] = []
-        for _ in range(quantity):
-            item = _catalog.build_item(catalog_id, str(uuid.uuid4()), warrior.id)
-            self.inventory.register_item(item)
-            warrior.inventory_items[item.item_id] = item.to_dict()
-            warrior.inventory[item.name] = warrior.inventory.get(item.name, 0) + 1
-            purchased.append(item.to_dict())
-        return {"status": "purchased", "catalog_id": catalog_id,
-                "name": definition.name, "quantity": quantity, "cost": total_cost,
-                "gold": self.treasury.gold, "items": purchased}
+        return self._purchase(warrior, definition, quantity)
 
     # ------------------------------------------------------------------ sell
     def sellable_item_ids(self, warrior) -> List[str]:

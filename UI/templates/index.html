@@ -568,8 +568,16 @@
                 <div class="form-group"><label>Mission</label><select id="expedition-mission"><option value="ancient_ruins">Ancient Ruins</option><option value="cursed_forest">Cursed Forest</option><option value="vampire_dungeon">Vampire Dungeon</option><option value="wolf_territory">Wolf Territory</option><option value="lost_city">Lost City</option></select></div>
                 <div class="form-group"><label>Simulation steps</label><input id="expedition-steps" type="number" min="1" max="500" value="30"></div>
                 <button class="btn btn-success" onclick="launchExpedition()">Launch Expedition</button>
-                <div id="expedition-output" class="code-block"></div>
-            </div>
+                <div id="expedition-output" class="code-block" style="white-space:pre-wrap;overflow-x:auto;"></div>
+                </div>
+                <div class="panel">
+                <h2>Mines</h2>
+                <p>Send a crew underground: strike ore veins for gold, but cave-ins and gas pockets bite back. Depth 1-100.</p>
+                <div class="form-group"><label>Mining crew (Ctrl/Cmd to select multiple)</label><select id="mine-team" multiple size="6"></select></div>
+                <div class="form-group"><label>Shaft depth</label><input id="mine-depth" type="number" min="1" max="100" value="20"></div>
+                <button class="btn btn-success" onclick="launchMine()">Send Crew Down</button>
+                <div id="mine-output" class="code-block" style="white-space:pre-wrap;overflow-x:auto;"></div>
+                </div>
         </div>
 
         <!-- Safe Hub & Quarantine -->
@@ -607,7 +615,27 @@
                 <div class="form-group"><label>Specialization</label><select id="lab-spec"><option value="unspecialized">Unspecialized</option><option value="vampire">Vampire</option><option value="werewolf">Werewolf</option><option value="stability">Stability</option><option value="mutation">Mutation</option><option value="spells">Spells</option></select></div>
                 <button class="btn btn-success" onclick="createLab()">Create laboratory</button>
                 <div id="lab-list"></div>
-            </div>
+                </div>
+                <div class="panel">
+                <h2>Manual Crossover</h2>
+                <p>Pick two parents and an evolution mode. The lab performs the crossover, adds the offspring to the Ludus, and records the experiment in its history.</p>
+                <div class="form-group"><label>Laboratory</label><select id="lab-crossover-select" onchange="loadLabHistory(this.value)"></select></div>
+                <div class="form-group"><label>Parent A</label><select id="lab-parent-a"></select></div>
+                <div class="form-group"><label>Parent B</label><select id="lab-parent-b"></select></div>
+                <div class="form-group"><label>Evolution mode</label><select id="lab-crossover-mode">
+                <option value="">Default crossover</option>
+                <option value="block_crossover">Block crossover</option>
+                <option value="dominant_lvl">Dominant level</option>
+                <option value="interleave">Interleave</option>
+                <option value="chaotic_mutation">Chaotic mutation</option>
+                </select></div>
+                <div class="form-group"><label>Offspring name</label><input id="lab-child-name" type="text" placeholder="LAB_DESCENDANT"></div>
+                <div class="form-group"><label>Intensity (chaotic mutation)</label><input id="lab-intensity" type="number" min="0" max="1" step="0.1" value="0.5"></div>
+                <button class="btn btn-success" onclick="labCrossover()">Perform crossover</button>
+                <div id="lab-crossover-output" class="code-block"></div>
+                <h3>Lab history</h3>
+                <div id="lab-history" class="code-block" style="max-height:200px;overflow-y:auto;"></div>
+                </div>
         </div>
 
         <!-- Ludus Shop & Economy -->
@@ -627,8 +655,16 @@
                 <div id="shop-stock"></div>
             </div>
             <div class="panel">
-                <h2>Sell Items</h2>
-                <div id="shop-sellable"></div>
+            <h2>The Whisperer</h2>
+            <p class="muted">A hooded figure waits by the back wall. Some words open what the shop never displays.</p>
+            <div class="form-group"><label>Passphrase</label><input id="whisper-passphrase" type="text" placeholder="whisper the words..."></div>
+            <button class="btn btn-secondary" onclick="whisperShop()">Whisper</button>
+            <div id="whisper-output" class="code-block" style="display:none;"></div>
+            <div id="secret-stock"></div>
+            </div>
+            <div class="panel">
+            <h2>Sell Items</h2>
+            <div id="shop-sellable"></div>
             </div>
             <div class="panel" id="shop-confirm" style="display:none;">
                 <h2>Confirm purchase</h2>
@@ -680,7 +716,14 @@
                 <p class="muted">Warriors décédés : cause de mort, dernier équipement connu, génome et lignée préservés. La mort n'est pas la suppression définitive — supprime explicitement si souhaité.</p>
                 <button class="btn btn-secondary" onclick="loadDeadWarriors()">Refresh</button>
                 <div id="dead-list"></div>
-            </div>
+                </div>
+                <div class="panel">
+                <h2>Mirror Black Light</h2>
+                <p>The graveyard and the Mirror Black Light: revive a fallen Warrior with a reflected genome — the opposite of its former build. 3 revives per 24-hour window.</p>
+                <button class="btn btn-secondary" onclick="loadDeadPool()">Load graveyard</button>
+                <div id="mirror-status" class="code-block"></div>
+                <div id="dead-pool-list"></div>
+                </div>
         </div>
 
         <!-- Genome Discovery: isolated AI research mode -->
@@ -800,6 +843,12 @@
                     const previous = Array.from(team.selectedOptions).map(o => o.value);
                     team.innerHTML = data.ludus.slots.filter(w => w.alive).map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (Slot ${w.slot})</option>`).join('');
                     Array.from(team.options).forEach(o => { if (previous.includes(o.value)) o.selected = true; });
+                    const mineTeam = document.getElementById('mine-team');
+                    if (mineTeam) {
+                    const prevMine = Array.from(mineTeam.selectedOptions).map(o => o.value);
+                    mineTeam.innerHTML = data.ludus.slots.filter(w => w.alive).map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (Slot ${w.slot})</option>`).join('');
+                    Array.from(mineTeam.options).forEach(o => { if (prevMine.includes(o.value)) o.selected = true; });
+                    }
                 }
                 loadTrainingPool();
             } catch (e) {
@@ -1129,7 +1178,81 @@
                 const labs = data.labs || [];
                 if (!labs.length) { el.innerHTML = '<p>No laboratories yet. Create one to hook genome/infection events.</p>'; return; }
                 el.innerHTML = labs.map(l => `<div style="border:1px solid var(--border);padding:6px;margin:4px 0;">${escapeHtml(l.name)} (${escapeHtml(l.specialization)}) — ${l.experiments} experiments — ${escapeHtml(l.lab_id)}</div>`).join('');
+                const sel = document.getElementById('lab-crossover-select');
+                if (sel) {
+                    const prev = sel.value;
+                    sel.innerHTML = labs.map(l => `<option value="${escapeHtml(l.lab_id)}">${escapeHtml(l.name)} (${escapeHtml(l.specialization)})</option>`).join('');
+                    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+                    loadLabHistory(sel.value);
+                }
             } catch (err) { el.textContent = 'Failed to load laboratories: ' + err; }
+        }
+
+        async function labCrossover() {
+            const labId = document.getElementById('lab-crossover-select').value;
+            const parentA = document.getElementById('lab-parent-a').value;
+            const parentB = document.getElementById('lab-parent-b').value;
+            const mode = document.getElementById('lab-crossover-mode').value || null;
+            const childName = document.getElementById('lab-child-name').value.trim() || undefined;
+            const intensity = Number(document.getElementById('lab-intensity').value);
+            const out = document.getElementById('lab-crossover-output');
+            if (!labId) { showToast('Create or select a laboratory first', 'error'); return; }
+            if (!parentA || !parentB || parentA === parentB) { showToast('Pick two different parents', 'error'); return; }
+            try {
+                const response = await fetch(`/api/laboratories/${encodeURIComponent(labId)}/crossover`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ parent_a: parentA, parent_b: parentB, evolution_mode: mode, name: childName, intensity: intensity }) });
+                const data = await response.json();
+                if (response.ok) {
+                    out.textContent = `Born: ${data.warrior.name} (Ludus slot ${data.slot}) — experiment ${data.lab_entry.experiment_id} recorded in ${data.lab_id}.`;
+                    showToast('Crossover offspring born', 'success');
+                    loadStatus(); loadLabs();
+                } else { out.textContent = data.error || 'Crossover failed'; showToast(data.error || 'Crossover failed', 'error'); }
+            } catch (e) { out.textContent = 'Request failed: ' + e; }
+        }
+
+        async function loadLabHistory(labId) {
+            const host = document.getElementById('lab-history');
+            if (!labId || !host) return;
+            try {
+                const data = await (await fetch(`/api/laboratories?lab_id=${encodeURIComponent(labId)}`)).json();
+                const history = (data.history || []).slice(-20).reverse();
+                host.innerHTML = history.length ? history.map(h => {
+                    const detail = h.detail || {};
+                    const extra = detail.parent_a_name ? `${escapeHtml(detail.parent_a_name)} × ${escapeHtml(detail.parent_b_name)} [${escapeHtml(detail.evolution_mode || 'default')}]` : escapeHtml(JSON.stringify(detail));
+                    return `<div>[${escapeHtml(h.kind)}] ${escapeHtml(h.outcome)} — ${extra}</div>`;
+                }).join('') : '<p>No experiments recorded yet.</p>';
+            } catch (e) { host.textContent = 'Failed to load lab history.'; }
+        }
+
+        async function loadDeadPool() {
+            const statusEl = document.getElementById('mirror-status');
+            const listEl = document.getElementById('dead-pool-list');
+            try {
+                const data = await (await fetch('/api/dead-pool')).json();
+                const mirror = data.mirror_black_light || {};
+                statusEl.textContent = `Mirror Black Light: ${mirror.uses_remaining}/${mirror.max_uses} uses remaining in the ${mirror.window_hours}h window. Can revive: ${mirror.can_revive ? 'yes' : 'no'}.`;
+                const pool = data.dead_pool || [];
+                listEl.innerHTML = pool.length ? pool.map(e => `
+                <div class="warrior-card">
+                <h3>${escapeHtml(e.name)} ${e.revived ? '<span style="color:var(--success-color);">revived</span>' : '<span style="color:var(--danger-color);">✗</span>'}</h3>
+                <div class="info">ID: <span>${escapeHtml(e.id)}</span> · Gen ${e.generation} · ${escapeHtml(e.archetype || '?')}</div>
+                ${e.revived ? '' : `<button class="btn btn-warning" onclick="reviveMirror('${escapeHtml(e.id)}')" ${mirror.can_revive ? '' : 'disabled'}>Revive via Mirror Black Light</button>`}
+                </div>`).join('')
+                : '<p class="empty-note">The graveyard is empty.</p>';
+            } catch (e) { listEl.textContent = 'Could not load the graveyard.'; }
+        }
+
+        async function reviveMirror(warriorId) {
+            if (!window.confirm('Revive this Warrior via the Mirror Black Light?\n\nThe reflected genome wakes them at full health. Uses one of the 3 revives per 24h.')) return;
+            try {
+                const response = await fetch('/api/mirror-black-light/revive', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_id: warriorId})});
+                const data = await response.json();
+                if (response.ok) {
+                    showToast(`${data.name} revived with a mirrored genome (${data.uses_remaining} uses left)`, 'success');
+                    loadDeadPool(); loadStatus();
+                } else showToast(data.error || 'Revival failed', 'error');
+            } catch (e) { showToast('Revival failed: ' + e, 'error'); }
         }
 
         async function createLab() {
@@ -1254,14 +1377,33 @@
         }
 
         async function launchExpedition() {
-            const ids = Array.from(document.getElementById('expedition-team').selectedOptions).map(o => o.value);
-            const mission = document.getElementById('expedition-mission').value;
-            const steps = Number(document.getElementById('expedition-steps').value);
-            const response = await fetch('/api/expedition', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_ids:ids, mission, steps})});
-            const data = await response.json();
-            document.getElementById('expedition-output').textContent = JSON.stringify(data, null, 2);
-            if (response.ok) { showToast(data.success ? 'Expedition completed successfully' : 'Expedition returned with losses', 'success'); loadStatus(); }
-            else showToast(data.error || 'Expedition failed', 'error');
+        const ids = Array.from(document.getElementById('expedition-team').selectedOptions).map(o => o.value);
+        const mission = document.getElementById('expedition-mission').value;
+        const steps = Number(document.getElementById('expedition-steps').value);
+        const response = await fetch('/api/expedition', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_ids:ids, mission, steps})});
+        const data = await response.json();
+        const out = document.getElementById('expedition-output');
+        if (response.ok && data.ascii_frames && data.ascii_frames.length) {
+        out.textContent = data.ascii_frames.map(f => `--- exploration frame: step ${f.step} ---\n${f.map}`).join('\n\n')
+        + '\n\n' + (data.ascii_legend || '')
+        + '\n\n' + JSON.stringify({success: data.success, survivors: data.survivors, defeated: data.defeated, loot: data.loot, gold_reward: data.gold_reward}, null, 2);
+        } else {
+        out.textContent = JSON.stringify(data, null, 2);
+        }
+        if (response.ok) { showToast(data.success ? 'Expedition completed successfully' : 'Expedition returned with losses', 'success'); loadStatus(); }
+        else showToast(data.error || 'Expedition failed', 'error');
+        }
+        async function launchMine() {
+        const ids = Array.from(document.getElementById('mine-team').selectedOptions).map(o => o.value);
+        const depth = Number(document.getElementById('mine-depth').value);
+        const out = document.getElementById('mine-output');
+        if (!ids.length) { showToast('Select at least one Warrior for the crew', 'error'); return; }
+        const response = await fetch('/api/mine', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_ids:ids, depth})});
+        const data = await response.json();
+        if (response.ok) {
+        out.textContent = `${data.ascii}\n\nGold value: ${data.gold_value}g · Survivors: ${data.survivors.length} · Casualties: ${data.casualties.length} · Injuries: ${data.injuries.length}\n\n` + JSON.stringify({haul: data.haul, injuries: data.injuries}, null, 2);
+        showToast(`Mine haul: ${data.gold_value}g`, 'success'); loadStatus();
+        } else { out.textContent = data.error || 'Mining failed'; showToast(data.error || 'Mining failed', 'error'); }
         }
 
 
@@ -1401,7 +1543,7 @@
                 const data = await response.json();
                 _rosterCache = data.slots || [];
                 const options = _rosterCache.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (Slot ${w.slot})</option>`).join('');
-                ['vault-warrior-select','vault-withdraw-target','vault-transfer-source','vault-transfer-dest','shop-buy-warrior'].forEach(id => {
+                ['vault-warrior-select','vault-withdraw-target','vault-transfer-source','vault-transfer-dest','shop-buy-warrior','lab-parent-a','lab-parent-b'].forEach(id => {
                     const el = document.getElementById(id);
                     if (!el) return;
                     const prev = el.value;
@@ -1656,15 +1798,60 @@
                     </div>`).join('') || '<p>No stock.</p>';
                 const sellable = data.sellable || [];
                 document.getElementById('shop-sellable').innerHTML = sellable.length ? sellable.map(it => `
-                    <div class="item-row">
-                        <div><strong>${escapeHtml(it.name)}</strong>
-                            <span class="badge rarity-${escapeHtml(it.rarity || 'Common')}">${escapeHtml(it.rarity || 'Common')}</span>
-                            <div class="item-meta">${escapeHtml(it.category || '')}${it.stack_size > 1 ? ` · x${it.stack_size}` : ''} · worth ${it.value}g</div></div>
-                        <div><span class="stat-pill">+<b>${it.sell_price}</b>g</span>
-                            <button class="btn" onclick="sellShopItem('${escapeHtml(it.item_id)}')">Sell</button></div>
-                    </div>`).join('') : '<p>Select a Warrior to see sellable items.</p>';
-            } catch (e) { showToast('Shop load failed: ' + e, 'error'); }
-        }
+                <div class="item-row">
+                <div><strong>${escapeHtml(it.name)}</strong>
+                <span class="badge rarity-${escapeHtml(it.rarity || 'Common')}">${escapeHtml(it.rarity || 'Common')}</span>
+                <div class="item-meta">${escapeHtml(it.category || '')}${it.stack_size > 1 ? ` · x${it.stack_size}` : ''} · worth ${it.value}g</div></div>
+                <div><span class="stat-pill">+<b>${it.sell_price}</b>g</span>
+                <button class="btn" onclick="sellShopItem('${escapeHtml(it.item_id)}')">Sell</button></div>
+                </div>`).join('') : '<p>Select a Warrior to see sellable items.</p>';
+                if (data.whisper_unlocked) renderSecretStock(data.secret_stock || []);
+                } catch (e) { showToast('Shop load failed: ' + e, 'error'); }
+                }
+                function renderSecretStock(items) {
+                const host = document.getElementById('secret-stock');
+                if (!host) return;
+                host.innerHTML = items.length ? items.map(item => `
+                <div class="item-row">
+                <div>
+                <strong>${escapeHtml(item.name)}</strong>
+                <span class="badge rarity-Legendary">Legendary</span>
+                <div class="item-meta">Lv ${item.level_requirement} · ${item.damage ? `DMG ${item.damage} ` : ''}${item.defense ? `DEF ${item.defense} ` : ''}${item.magic_power ? `MAG ${item.magic_power} ` : ''}</div>
+                </div>
+                <div>
+                <span class="stat-pill"><b>${item.value}</b>g</span>
+                <button class="btn btn-warning" onclick="buySecretItem('${escapeHtml(item.catalog_id)}', ${item.value})">Buy</button>
+                </div>
+                </div>`).join('') : '<p>The whisperer keeps a blank ledger tonight.</p>';
+                }
+                async function whisperShop() {
+                const passphrase = document.getElementById('whisper-passphrase').value;
+                const out = document.getElementById('whisper-output');
+                try {
+                const response = await fetch('/api/shop/whisper', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({passphrase})});
+                const data = await response.json();
+                out.style.display = 'block';
+                if (data.unlocked) {
+                out.textContent = 'The whisperer steps back into the shadows. The secret stock is revealed.';
+                renderSecretStock(data.secret_stock || []);
+                showToast('The secret stock is revealed', 'success');
+                } else {
+                out.textContent = data.reason || 'Nothing happens.';
+                document.getElementById('secret-stock').innerHTML = '';
+                showToast('The whisperer says nothing', 'error');
+                }
+                } catch (e) { showToast('Whisper failed: ' + e, 'error'); }
+                }
+                async function buySecretItem(catalogId, cost) {
+                const warriorId = document.getElementById('shop-buy-warrior')?.value || '';
+                if (!warriorId) { showToast('Select a Warrior first', 'error'); return; }
+                const response = await fetch('/api/shop/buy-secret', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_id: warriorId, catalog_id: catalogId, quantity: 1})});
+                const data = await response.json();
+                if (response.ok) {
+                showToast(`Purchased ${data.name} for ${data.cost}g`, 'success');
+                loadShop();
+                } else showToast(data.error || 'Purchase failed', 'error');
+                }
 
         async function loadEconomy() {
             try {

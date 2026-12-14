@@ -39,10 +39,20 @@ class ExpeditionManager:
             enemy = sim.create_enemy(f"{mission.upper()}_GUARD_{i+1}", self.rng.randrange(1, 2**31),
                                      self.rng.choice(["berserker", "guardian", "predator"]))
             sim.add_enemy(enemy)
+        # ASCII exploration visuals: captured at start, midpoint and end so the
+        # player can watch the team move through the zone, not just read a log.
+        ascii_frames: List[Dict[str, Any]] = []
+        def _capture(step_no: int) -> None:
+            ascii_frames.append({"step": step_no, "map": sim.renderer.render(sim.warriors, sim.enemies)})
+        _capture(0)
         frames = []
-        for _ in range(steps):
+        midpoint = max(1, steps // 2)
+        for step_no in range(1, steps + 1):
             frames.append(sim.run_step())
+            if step_no == midpoint:
+                _capture(step_no)
             if not any(w.is_alive for w in team) or not any(e.is_alive for e in sim.enemies): break
+        _capture(len(frames))
         survivors = [w for w in team if w.is_alive]
         # Phase 4: biological exposure risk in expedition zones. Deterministic
         # rolls through the bound InfectionSystem (exposure != acquisition);
@@ -117,4 +127,6 @@ class ExpeditionManager:
                 "survivors": [w.id for w in survivors], "defeated": [w.id for w in team if not w.is_alive],
                 "loot": loot, "steps": len(frames), "gold_reward": gold_reward,
                 "exposure": exposure_events,
+                "ascii_frames": ascii_frames,
+                "ascii_legend": "Legend: @ warrior   E enemy   . floor   # wall   X obstacle",
                 "xp_awarded": xp_awarded, "combat_log": sim.combat.get_combat_log(50)}
