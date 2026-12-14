@@ -1,0 +1,482 @@
+{
+  "generated_by": "GLADIATORS/run_squad_sim.py",
+  "results": [
+    {
+      "steps_run": 150,
+      "squad_survival": {
+        "alive": 4,
+        "total": 5,
+        "members": {
+          "WARLORD": {
+            "alive": true,
+            "health_percent": 16.9,
+            "stamina": 107.5,
+            "mana": 138.0
+          },
+          "EXECUTIONER": {
+            "alive": true,
+            "health_percent": 26.5,
+            "stamina": 80.0,
+            "mana": 122.0
+          },
+          "WARDEN": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 1.0,
+            "mana": 40.0
+          },
+          "HUNTER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 128.0,
+            "mana": 12.0
+          },
+          "VANGUARD": {
+            "alive": false,
+            "health_percent": 0.0,
+            "stamina": 93.0,
+            "mana": 124.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 3,
+        "total": 7,
+        "names": [
+          "RAIDER_1",
+          "RAIDER_3",
+          "RAIDER_6"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "ddfef08e-2d3d-4ca6-972e-76f7ad3a7ffa",
+        "top_target_name": "RAIDER_2",
+        "blows_on_top_target": 115,
+        "distinct_attackers_on_top_target": 3,
+        "shared_target_count": 5
+      },
+      "resources": {
+        "exhausted_engine_events": 109,
+        "magic_casts": 23,
+        "support_requests": 560,
+        "hold_actions": 0
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "assault_5_vs_7",
+      "notes": "5 gladiators vs 7 raiders, all at full health"
+    },
+    {
+      "steps_run": 150,
+      "squad_survival": {
+        "alive": 2,
+        "total": 5,
+        "members": {
+          "WARLORD": {
+            "alive": false,
+            "health_percent": 0.0,
+            "stamina": 117.5,
+            "mana": 138.0
+          },
+          "EXECUTIONER": {
+            "alive": true,
+            "health_percent": 17.4,
+            "stamina": 75.0,
+            "mana": 122.0
+          },
+          "WARDEN": {
+            "alive": true,
+            "health_percent": 25.0,
+            "stamina": 136.0,
+            "mana": 140.0
+          },
+          "HUNTER": {
+            "alive": false,
+            "health_percent": 0.0,
+            "stamina": 128.0,
+            "mana": 2.0
+          },
+          "VANGUARD": {
+            "alive": false,
+            "health_percent": 0.0,
+            "stamina": 113.0,
+            "mana": 124.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 1,
+        "total": 7,
+        "names": [
+          "RAIDER_3"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "b34b3bdc-79d4-4746-9714-799e250c0313",
+        "top_target_name": null,
+        "blows_on_top_target": 11,
+        "distinct_attackers_on_top_target": 4,
+        "shared_target_count": 5
+      },
+      "resources": {
+        "exhausted_engine_events": 0,
+        "magic_casts": 14,
+        "support_requests": 510,
+        "hold_actions": 0
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "wounded_warden",
+      "notes": "Warden starts at 25% health; squad must protect and rescue"
+    },
+    {
+      "steps_run": 120,
+      "squad_survival": {
+        "alive": 4,
+        "total": 5,
+        "members": {
+          "WARLORD": {
+            "alive": false,
+            "health_percent": 0.0,
+            "stamina": 127.5,
+            "mana": 138.0
+          },
+          "EXECUTIONER": {
+            "alive": true,
+            "health_percent": 47.7,
+            "stamina": 95.0,
+            "mana": 122.0
+          },
+          "WARDEN": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 126.0,
+            "mana": 80.0
+          },
+          "HUNTER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 128.0,
+            "mana": 22.0
+          },
+          "VANGUARD": {
+            "alive": true,
+            "health_percent": 41.9,
+            "stamina": 58.0,
+            "mana": 124.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 3,
+        "total": 4,
+        "names": [
+          "AMBUSHER_2",
+          "AMBUSHER_3",
+          "AMBUSHER_4"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "1ca2fdc4-6894-4273-b1ba-a04290b59362",
+        "top_target_name": "AMBUSHER_4",
+        "blows_on_top_target": 17,
+        "distinct_attackers_on_top_target": 3,
+        "shared_target_count": 4
+      },
+      "resources": {
+        "exhausted_engine_events": 0,
+        "magic_casts": 18,
+        "support_requests": 19,
+        "hold_actions": 0
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "surrounded_warlord",
+      "notes": "Warlord starts adjacent to 4 ambushers; squad must relieve him"
+    },
+    {
+      "steps_run": 80,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "WARLORD": {
+            "alive": true,
+            "health_percent": 24.9,
+            "stamina": 117.5,
+            "mana": 138.0
+          },
+          "EXECUTIONER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 125.0,
+            "mana": 122.0
+          },
+          "WARDEN": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 1.0,
+            "mana": 90.0
+          },
+          "HUNTER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 128.0,
+            "mana": 102.0
+          },
+          "VANGUARD": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 108.0,
+            "mana": 124.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 2,
+        "total": 3,
+        "names": [
+          "WEAKENED",
+          "RAIDER_B"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "6ce8a8ce-c0c0-4ada-b477-c2a77e6c8b14",
+        "top_target_name": "RAIDER_B",
+        "blows_on_top_target": 53,
+        "distinct_attackers_on_top_target": 3,
+        "shared_target_count": 3
+      },
+      "resources": {
+        "exhausted_engine_events": 32,
+        "magic_casts": 9,
+        "support_requests": 184,
+        "hold_actions": 0
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "weakened_finish",
+      "notes": "One raider at 15% health must be finished by the squad"
+    },
+    {
+      "steps_run": 90,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "WARLORD": {
+            "alive": true,
+            "health_percent": 7.5,
+            "stamina": 127.5,
+            "mana": 138.0
+          },
+          "EXECUTIONER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 130.0,
+            "mana": 122.0
+          },
+          "WARDEN": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 1.0,
+            "mana": 110.0
+          },
+          "HUNTER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 128.0,
+            "mana": 142.0
+          },
+          "VANGUARD": {
+            "alive": true,
+            "health_percent": 59.1,
+            "stamina": 103.0,
+            "mana": 124.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 0,
+        "total": 2,
+        "names": []
+      },
+      "focus_fire": {
+        "top_target_id": "f37e0b1d-1cea-415d-a004-2f139909dfb6",
+        "top_target_name": "ARCHON",
+        "blows_on_top_target": 67,
+        "distinct_attackers_on_top_target": 1,
+        "shared_target_count": 2
+      },
+      "resources": {
+        "exhausted_engine_events": 40,
+        "magic_casts": 9,
+        "support_requests": 207,
+        "hold_actions": 0
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "ranged_threat",
+      "notes": "Ranged arcane enemy kites at distance 2-3; Hunter must control the range"
+    },
+    {
+      "steps_run": 62,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "WARLORD": {
+            "alive": true,
+            "health_percent": 14.2,
+            "stamina": 87.5,
+            "mana": 138.0
+          },
+          "EXECUTIONER": {
+            "alive": true,
+            "health_percent": 63.0,
+            "stamina": 95.0,
+            "mana": 122.0
+          },
+          "WARDEN": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 1.0,
+            "mana": 120.0
+          },
+          "HUNTER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 128.0,
+            "mana": 62.0
+          },
+          "VANGUARD": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 138.0,
+            "mana": 124.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 3,
+        "total": 3,
+        "names": [
+          "RAIDER_1",
+          "RAIDER_2",
+          "RAIDER_3"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "ac5185c8-289f-49a8-94f8-882228bdc1e1",
+        "top_target_name": "RAIDER_3",
+        "blows_on_top_target": 56,
+        "distinct_attackers_on_top_target": 4,
+        "shared_target_count": 3
+      },
+      "resources": {
+        "exhausted_engine_events": 23,
+        "magic_casts": 10,
+        "support_requests": 144,
+        "hold_actions": 0
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "separated_ally",
+      "notes": "Vanguard starts 10 tiles from the squad while 3 raiders engage"
+    },
+    {
+      "steps_run": 22,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "WARLORD": {
+            "alive": true,
+            "health_percent": 61.2,
+            "stamina": 3.0,
+            "mana": 68.0
+          },
+          "EXECUTIONER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 8.0,
+            "mana": 62.0
+          },
+          "WARDEN": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 6.0,
+            "mana": 70.0
+          },
+          "HUNTER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 128.0,
+            "mana": 52.0
+          },
+          "VANGUARD": {
+            "alive": true,
+            "health_percent": 78.0,
+            "stamina": 113.0,
+            "mana": 124.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 4,
+        "total": 4,
+        "names": [
+          "RAIDER_1",
+          "RAIDER_2",
+          "RAIDER_3",
+          "RAIDER_4"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "aa20e11f-b1c6-4125-98d2-d856078e0a80",
+        "top_target_name": "RAIDER_2",
+        "blows_on_top_target": 12,
+        "distinct_attackers_on_top_target": 3,
+        "shared_target_count": 4
+      },
+      "resources": {
+        "exhausted_engine_events": 1,
+        "magic_casts": 29,
+        "support_requests": 0,
+        "hold_actions": 1
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "exhausted_squad",
+      "notes": "Warlord/Executioner/Warden start exhausted (stamina 6-8) vs 4 raiders"
+    }
+  ]
+}

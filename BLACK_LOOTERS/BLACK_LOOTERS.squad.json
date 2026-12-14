@@ -1,0 +1,49 @@
+{
+  "format": "warrior_road_life/squad",
+  "version": 1,
+  "squad": {
+    "name": "BLACK_LOOTERS",
+    "leader": "MERCY",
+    "formation": "wedge",
+    "doctrine": {
+      "team_priority": 95,
+      "combat_priority": 100,
+      "loot_priority": 70,
+      "survival_priority": 95,
+      "extraction_priority": 100,
+      "finish_hostiles": true,
+      "protect_allies_before_loot": true,
+      "verify_defeat_before_secure": true,
+      "never_abandon_member": true,
+      "loot_suspended_during_combat": true,
+      "retreat_on_unacceptable_risk": true
+    },
+    "members": [
+      {
+        "file": "SHADE.warrior",
+        "role": "Scout / Assassin / Reconnaissance",
+        "order": 1
+      },
+      {
+        "file": "GRIMJAW.warrior",
+        "role": "Predator Tank / Heavy DPS / Executioner",
+        "order": 2
+      },
+      {
+        "file": "FALCON.warrior",
+        "role": "Ranged DPS / Precision Hunter",
+        "order": 3
+      },
+      {
+        "file": "MERCY.warrior",
+        "role": "Guardian / Support / Team Survival",
+        "order": 4
+      },
+      {
+        "file": "MIMIC.warrior",
+        "role": "Loot Specialist / Scavenger / Opportunist",
+        "order": 5
+      }
+    ]
+  }
+}

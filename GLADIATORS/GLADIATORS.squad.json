@@ -1,0 +1,49 @@
+{
+  "format": "warrior_road_life/squad",
+  "version": 1,
+  "squad": {
+    "name": "GLADIATORS",
+    "leader": "WARLORD",
+    "formation": "wedge",
+    "doctrine": {
+      "team_priority": 95,
+      "combat_priority": 100,
+      "loot_priority": 60,
+      "survival_priority": 95,
+      "extraction_priority": 100,
+      "finish_hostiles": true,
+      "protect_allies_before_loot": true,
+      "verify_defeat_before_secure": true,
+      "never_abandon_member": true,
+      "loot_suspended_during_combat": true,
+      "retreat_on_unacceptable_risk": true
+    },
+    "members": [
+      {
+        "file": "WARLORD.warrior",
+        "role": "Tactical Commander / Frontline Tank",
+        "order": 1
+      },
+      {
+        "file": "EXECUTIONER.warrior",
+        "role": "Heavy Damage / Opportunistic Assassin",
+        "order": 2
+      },
+      {
+        "file": "WARDEN.warrior",
+        "role": "Support / Combat Medic / Defensive Specialist",
+        "order": 3
+      },
+      {
+        "file": "HUNTER.warrior",
+        "role": "Long-Range Damage / Battlefield Control",
+        "order": 4
+      },
+      {
+        "file": "VANGUARD.warrior",
+        "role": "Mobile Bruiser / Interceptor / Flanker",
+        "order": 5
+      }
+    ]
+  }
+}

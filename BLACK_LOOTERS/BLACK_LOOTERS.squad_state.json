@@ -1,0 +1,77 @@
+{
+  "format": "warrior_road_life/squad",
+  "version": 1,
+  "squad_id": "0066feb4-ebd4-48d3-aa5f-71552ef896e8",
+  "name": "BLACK_LOOTERS",
+  "leader_id": "19c91ffe-78b4-4583-a757-5c60297a24f6",
+  "doctrine": {
+    "team_priority": 95,
+    "combat_priority": 100,
+    "loot_priority": 70,
+    "survival_priority": 95,
+    "extraction_priority": 100,
+    "finish_hostiles": true,
+    "protect_allies_before_loot": true,
+    "verify_defeat_before_secure": true,
+    "never_abandon_member": true,
+    "loot_suspended_during_combat": true,
+    "retreat_on_unacceptable_risk": true
+  },
+  "created_at": 1797098455.9011817,
+  "formation": "wedge",
+  "extraction_status": "none",
+  "member_status": {
+    "f2752d18-cff6-43aa-a549-35ce89045f56": {
+      "warrior_id": "f2752d18-cff6-43aa-a549-35ce89045f56",
+      "name": "SHADE",
+      "role": "Scout / Assassin / Reconnaissance",
+      "status": "active",
+      "health_percent": 100.0,
+      "stamina_percent": 100.0,
+      "is_alive": true
+    },
+    "beb7252a-c5a1-49d1-9fa9-4ec42838e54e": {
+      "warrior_id": "beb7252a-c5a1-49d1-9fa9-4ec42838e54e",
+      "name": "GRIMJAW",
+      "role": "Predator Tank / Heavy DPS / Executioner",
+      "status": "active",
+      "health_percent": 100.0,
+      "stamina_percent": 100.0,
+      "is_alive": true
+    },
+    "0729d69b-3bf5-438b-a5e1-c49017695bf2": {
+      "warrior_id": "0729d69b-3bf5-438b-a5e1-c49017695bf2",
+      "name": "FALCON",
+      "role": "Ranged DPS / Precision Hunter",
+      "status": "active",
+      "health_percent": 100.0,
+      "stamina_percent": 100.0,
+      "is_alive": true
+    },
+    "19c91ffe-78b4-4583-a757-5c60297a24f6": {
+      "warrior_id": "19c91ffe-78b4-4583-a757-5c60297a24f6",
+      "name": "MERCY",
+      "role": "Guardian / Support / Team Survival",
+      "status": "active",
+      "health_percent": 100.0,
+      "stamina_percent": 100.0,
+      "is_alive": true
+    },
+    "7ccee927-0c55-48ee-8888-2866af6985b2": {
+      "warrior_id": "7ccee927-0c55-48ee-8888-2866af6985b2",
+      "name": "MIMIC",
+      "role": "Loot Specialist / Scavenger / Opportunist",
+      "status": "active",
+      "health_percent": 100.0,
+      "stamina_percent": 100.0,
+      "is_alive": true
+    }
+  },
+  "shared_memory": {},
+  "discoveries": [],
+  "enemy_intel": {},
+  "shared_targets": {},
+  "raid_history": [],
+  "loot_history": [],
+  "support_requests": []
+}

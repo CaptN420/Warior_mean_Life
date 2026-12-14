@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warrior Road Life - Arena</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0f;
+            --panel-bg: #111118;
+            --border-color: #8a2be2;
+            --text-color: #e0e0e0;
+            --accent-color: #bf00ff;
+            --accent-hover: #d94dff;
+            --success-color: #00ff88;
+            --warning-color: #ffaa00;
+            --danger-color: #ff4444;
+            --input-bg: #1a1a25;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            color: var(--accent-color);
+            text-shadow: 0 0 20px var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1000px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(138, 43, 226, 0.2);
+        }
+
+        .panel h2 {
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+            font-size: 1.4em;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #6a1cb9 0%, #8a2be2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00a86b 0%, #00ff88 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #cc8800 0%, #ffaa00 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #cc0000 0%, #ff4444 100%);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #333 0%, #555 100%);
+        }
+
+        .code-block {
+            background: #0a0a0f;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: #1a1a25;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-box .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--success-color);
+        }
+
+        .stat-box .label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .warrior-card {
+            background: #1a1a25;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .warrior-card:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.3);
+        }
+
+        .warrior-card h3 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .warrior-card .info {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .warrior-card .info span {
+            color: #ccc;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            background: var(--input-bg);
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: var(--text-color);
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            min-height: 200px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            background: var(--input-bg);
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        #arena-display {
+            background: #0a0a0f;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.2;
+            white-space: pre;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-color: var(--success-color);
+        }
+
+        .toast.error {
+            border-color: var(--danger-color);
+        }
+
+
+        .studio-grid { display:grid; grid-template-columns: minmax(300px, .95fr) minmax(380px, 1.25fr); gap:20px; margin-bottom:20px; }
+        .muted { color:#9b9bad; line-height:1.5; margin:-8px 0 18px; font-size:13px; }
+        .trait-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0; }
+        .trait-control { display:block; background:#1a1a25; border:1px solid #333; border-radius:8px; padding:10px; color:#bbb; font-size:12px; }
+        .trait-control input { width:100%; margin-top:8px; accent-color:#bf00ff; }
+        .trait-control output { float:right; color:#fff; font-variant-numeric:tabular-nums; }
+        .extra-trait { display:none; }
+        .advanced-trait { display:none; }
+        .studio-code { min-height:270px !important; }
+        .behavior-blocks { display:flex; flex-direction:column; gap:12px; margin:14px 0; }
+        .behavior-node { display:grid; grid-template-columns:34px 1fr 30px; gap:12px; align-items:center; padding:12px; background:#171722; border:1px solid #57327a; border-radius:10px; position:relative; }
+        .behavior-node:before { content:""; position:absolute; left:28px; top:-13px; height:13px; border-left:2px solid #70419b; }
+        .behavior-node:first-child:before { display:none; }
+        .behavior-node > div { display:grid; grid-template-columns:1fr; gap:5px; }
+        .behavior-node label { font-size:11px; color:#aaa; }
+        .behavior-node input,.behavior-node select { width:100%; padding:8px; background:#101018; color:#eee; border:1px solid #444; border-radius:5px; }
+        .node-number { color:#c68cff; font-weight:bold; font-size:12px; }
+        .remove-node { background:transparent; border:0; color:#ff7777; font-size:23px; cursor:pointer; }
+        .behavior-toolbar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+        .genome-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+        .genome-chip { background:#1a1a25; border:1px solid #383044; border-radius:8px; padding:12px; }
+        .genome-chip strong { color:#d6a8ff; display:block; margin-bottom:5px; }
+        .genome-meter { height:6px; border-radius:5px; background:#333; margin-top:8px; overflow:hidden; }
+        .genome-meter span { display:block; height:100%; background:linear-gradient(90deg,#6a1cb9,#bf00ff); }
+        @media(max-width:1000px) { .studio-grid { grid-template-columns:1fr; } }
+
+        .id-copy { background:#2a2a3a; border:1px solid #444; color:#c68cff; border-radius:5px; padding:2px 8px; font-size:11px; cursor:pointer; font-family:'Courier New',monospace; }
+        .id-copy:hover { border-color:var(--accent-color); }
+        .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:1500; overflow-y:auto; padding:30px 15px; }
+        .modal-overlay.show { display:block; }
+        .modal { max-width:1000px; margin:0 auto; background:var(--panel-bg); border:1px solid var(--border-color); border-radius:12px; padding:24px; box-shadow:0 8px 40px rgba(0,0,0,.6); }
+        .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #333; padding-bottom:12px; }
+        .modal-head h2 { color:var(--accent-color); font-size:1.4em; }
+        .modal-close { background:transparent; border:0; color:#ff7777; font-size:30px; cursor:pointer; line-height:1; }
+        .editor-section { border:1px solid #333; border-radius:8px; padding:14px; margin-bottom:14px; }
+        .editor-section h4 { color:var(--accent-color); margin-bottom:10px; font-size:14px; text-transform:uppercase; letter-spacing:.5px; }
+        .editor-row { display:flex; flex-wrap:wrap; gap:10px; }
+        .editor-row .form-group { flex:1; min-width:180px; margin-bottom:8px; }
+        .item-row { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#1a1a25; border:1px solid #333; border-radius:6px; padding:8px 12px; margin-bottom:6px; font-size:13px; }
+        .item-row .item-meta { color:#9b9bad; font-size:12px; }
+        .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; background:#2a2a3a; color:#c68cff; }
+        .badge.rarity-Common{color:#9b9bad}.badge.rarity-Uncommon{color:#00ff88}.badge.rarity-Rare{color:#4da6ff}.badge.rarity-Epic{color:#bf00ff}.badge.rarity-Legendary{color:#ffaa00}
+        .stat-pill { background:#1a1a25; border:1px solid #333; border-radius:6px; padding:6px 12px; font-size:13px; }
+        .stat-pill b { color:var(--success-color); }
+        .vault-toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+        .vault-toolbar select, .vault-toolbar input { flex:1; min-width:140px; }
+        .dead-card { border-left:3px solid var(--danger-color); }
+        .empty-note { color:#9b9bad; font-size:13px; padding:8px 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⚔️ WARRIOR ROAD LIFE</h1>
+        <p>Autonomous Evolutionary Warrior Simulation</p>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('arena', this)">Arena</button>
+            <button class="tab" onclick="showTab('studio', this)">Warrior Studio</button>
+            <button class="tab" onclick="showTab('interpreter', this)">ΔCaptN Interpreter</button>
+            <button class="tab" onclick="showTab('commands', this)">Commands</button>
+            <button class="tab" onclick="showTab('ludus', this)">Ludus & Import</button>
+            <button class="tab" onclick="showTab('vault', this)">Shared Vault</button>
+            <button class="tab" onclick="showTab('dead', this)">Dead Warriors</button>
+            <button class="tab" onclick="showTab('shop', this)">Shop &amp; Economy</button>
+            <button class="tab" onclick="showTab('expeditions', this)">Expeditions</button>
+            <button class="tab" onclick="showTab('housing', this)">Safe Hub</button>
+            <button class="tab" onclick="showTab('social', this)">Social Log</button>
+            <button class="tab" onclick="showTab('genome-discovery', this)">Genome Discovery</button>
+        </div>
+
+        <!-- Graphical Warrior Studio -->
+        <div id="studio-tab" class="tab-content">
+            <div class="studio-grid">
+                <section class="panel">
+                    <h2>1 · Warrior Creator</h2>
+                    <p class="muted">Crée un Warrior sans écrire de code. Les traits sont enregistrés dans son génome réel.</p>
+                    <div class="form-group"><label>Nom du Warrior</label><input id="studio-name" maxlength="40" value="NEW_WARRIOR"></div>
+                    <div class="form-group"><label>Archétype de départ</label>
+                        <select id="studio-archetype">
+                            <option value="adaptive">Adaptive</option><option value="berserker">Berserker</option>
+                            <option value="guardian">Guardian</option><option value="survivor">Survivor</option>
+                            <option value="tactician">Tactician</option><option value="predator">Predator</option>
+                            <option value="scout">Scout</option><option value="opportunist">Opportunist</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Niveau d'édition</label>
+                        <select id="studio-mode" onchange="setStudioMode()"><option value="beginner">Débutant</option><option value="advanced">Avancé</option><option value="expert">Expert</option></select>
+                    </div>
+                    <div class="trait-grid" id="studio-traits"><p class="muted">Loading genome traits…</p></div>
+                    <button class="btn btn-success" onclick="createStudioWarrior()">Create Warrior in Ludus</button>
+                    <div id="studio-create-output" class="code-block" aria-live="polite"></div>
+                </section>
+                <section class="panel">
+                    <h2>2 · Behavior Builder</h2>
+                    <p class="muted">Assemble le comportement avec des blocs visuels. Le Studio génère du ΔCaptN standard, puis le valide avec le vrai interpréteur.</p>
+                    <div class="behavior-toolbar">
+                        <button class="btn btn-secondary" onclick="addBehaviorBlock()">+ Ajouter un bloc</button>
+                        <button class="btn" onclick="compileBehavior()">Compiler vers ΔCaptN</button>
+                    </div>
+                    <div id="behavior-blocks" class="behavior-blocks">
+                        <article class="behavior-node"><span class="node-number">01</span><div><label>Condition (facultatif)</label><input class="node-condition" value="health_percent <= 25" placeholder="ex: enemy_distance <= 1"><label>Action</label><select class="node-action"><option>RETREAT</option><option>ATTACK</option><option>BLOCK</option><option>DODGE</option><option>APPROACH</option><option>NEURAL_DECIDE</option><option>EXPLORE</option><option>REST</option><option>LEARN</option></select></div><button class="remove-node" onclick="removeBehaviorBlock(this)" title="Remove block">×</button></article>
+                        <article class="behavior-node"><span class="node-number">02</span><div><label>Condition (facultatif)</label><input class="node-condition" value="enemy_distance <= 1"><label>Action</label><select class="node-action"><option>ATTACK</option><option>RETREAT</option><option>BLOCK</option><option>DODGE</option><option>APPROACH</option><option>NEURAL_DECIDE</option><option>EXPLORE</option><option>REST</option><option>LEARN</option></select></div><button class="remove-node" onclick="removeBehaviorBlock(this)" title="Remove block">×</button></article>
+                        <article class="behavior-node"><span class="node-number">03</span><div><label>Condition (facultatif)</label><input class="node-condition" value="" placeholder="Sinon, action par défaut"><label>Action</label><select class="node-action"><option>NEURAL_DECIDE</option><option>APPROACH</option><option>ATTACK</option><option>BLOCK</option><option>DODGE</option><option>RETREAT</option><option>EXPLORE</option><option>REST</option><option>LEARN</option></select></div><button class="remove-node" onclick="removeBehaviorBlock(this)" title="Remove block">×</button></article>
+                    </div>
+                    <div class="form-group"><label>Warrior cible pour l'installation</label><input id="studio-target-id" placeholder="UUID du Warrior"></div>
+                    <div class="form-group"><label>ΔCaptN généré (modifiable en mode Expert)</label><textarea id="studio-generated-code" class="studio-code" spellcheck="false"></textarea></div>
+                    <div class="behavior-toolbar">
+                        <button class="btn btn-secondary" onclick="validateStudioProgram()">Validate</button>
+                        <button class="btn btn-success" onclick="installStudioProgram()">Install on selected Warrior</button>
+                    </div>
+                    <div id="studio-validation-output" class="code-block" aria-live="polite"></div>
+                </section>
+            </div>
+            <section class="panel genome-panel">
+                <h2>3 · Genome Laboratory</h2>
+                <p class="muted">Inspecte les traits et leur catégorie. Les mutations et la reproduction génétique restent gérées par le moteur d'évolution existant.</p>
+                <div id="studio-genome-summary" class="genome-summary">Crée un Warrior pour voir son génome, ou sélectionne un Warrior dans le Ludus.</div>
+            </section>
+        </div>
+
+        <!-- Arena Tab -->
+        <div id="arena-tab" class="tab-content active">
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>Arena View</h2>
+                    <div id="arena-display"></div>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-success" onclick="runStep()">Run Step</button>
+                        <button class="btn" onclick="runSimulation()">Run 10 Steps</button>
+                        <button class="btn btn-warning" onclick="evolve()">Evolve</button>
+                        <button class="btn btn-danger" onclick="resetSim()">Reset</button>
+                        <button class="btn btn-secondary" onclick="addEnemy()">Add Enemy</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Statistics</h2>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="value" id="step-count">0</div>
+                            <div class="label">Steps</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="value" id="generation-count">0</div>
+                            <div class="label">Generation</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="value" id="warriors-alive">0</div>
+                            <div class="label">Warriors</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="value" id="enemies-alive">0</div>
+                            <div class="label">Enemies</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="value" id="gold-count">0</div>
+                            <div class="label">Gold</div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 20px; color: var(--accent-color);">Warriors</h3>
+                    <div id="warrior-list"></div>
+
+                    <h3 style="margin-top: 20px; color: var(--danger-color);">Enemies</h3>
+                    <div id="enemy-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interpreter Tab -->
+        <div id="interpreter-tab" class="tab-content">
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>ΔCaptN Interpreter</h2>
+                    <div class="form-group">
+                        <label>Enter ΔCaptN Code:</label>
+                        <textarea id="code-input" placeholder="START:
+    CORE:
+        SET identity = &quot;CAPTN&quot;
+        SET aggression = 65
+
+    PERCEPTION:
+        RUN SCAN_ENVIRONMENT
+        RUN DETECT_THREATS
+
+    COMBAT:
+        IF enemy_distance < 3 THEN
+            RUN EXECUTE_ATTACK
+        ELSE
+            RUN SEEK_SAFE_POSITION
+        END
+
+    LEARN:
+        RUN OBSERVE
+        RUN ANALYZE
+        RUN LEARN
+
+    JUMP PERCEPTION"></textarea>
+                    </div>
+                    <button class="btn btn-success" onclick="runInterpreter()">Execute Test</button>
+                    <button class="btn btn-secondary" onclick="loadExample()">Load Example</button>
+                    <div class="form-group"><label>Install this program on Warrior ID</label><input id="program-warrior-id" type="text" placeholder="Warrior UUID"></div>
+                    <button class="btn" onclick="installProgram()">Install as Warrior Brain Program</button>
+                </div>
+
+                <div class="panel">
+                    <h2>Output</h2>
+                    <div id="interpreter-output" class="code-block"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Commands Tab -->
+        <div id="commands-tab" class="tab-content">
+            <div class="panel">
+                <h2>ΔCaptN Command Reference</h2>
+                <div id="commands-list"></div>
+            </div>
+        </div>
+
+        <!-- Ludus and Warrior Transfer -->
+        <div id="ludus-tab" class="tab-content">
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>Ludus Collection</h2>
+                    <p id="ludus-capacity">Capacity: 5</p>
+                    <div id="ludus-list"></div>
+                    <button class="btn" onclick="expandLudus()">Expand +5 Slots</button>
+                    <h2 style="margin-top:24px;">Recruitment</h2>
+                    <p class="muted">Recrute un nouveau Warrior dans le Ludus. Identité, génome et statistiques de départ sont générés automatiquement avec un ID unique.</p>
+                    <div class="form-group"><label>Nom du recrue</label><input id="recruit-name" maxlength="40" value="RECRUIT"></div>
+                    <div class="form-group"><label>Archétype</label>
+                        <select id="recruit-archetype">
+                            <option value="adaptive">Adaptive</option><option value="berserker">Berserker</option>
+                            <option value="guardian">Guardian</option><option value="survivor">Survivor</option>
+                            <option value="tactician">Tactician</option><option value="predator">Predator</option>
+                            <option value="scout">Scout</option><option value="opportunist">Opportunist</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success" onclick="recruitWarrior()">Recruit Warrior</button>
+                    <div id="recruit-output" class="code-block" aria-live="polite"></div>
+                </div>
+                <div class="panel">
+                    <h2>Warrior Generation Factory</h2>
+                    <div class="form-group"><label>Population size</label><input id="population-count" type="number" min="1" max="5000" value="20"></div>
+                    <div class="form-group"><label>Generation mode</label><select id="population-mode"><option value="mixed">Mixed</option><option value="random">Random</option><option value="archetype">Archetype rotation</option><option value="specialist">Specialist</option><option value="adversarial">Adversarial (requires target)</option><option value="evolutionary">Evolutionary (requires parents)</option><option value="block_crossover">Block crossover (requires parents)</option><option value="dominant_lvl">Dominant level (requires parents)</option><option value="interleave">Interleave (requires parents)</option><option value="chaotic_mutation">Chaotic mutation (requires parents)</option></select></div>
+                    <div class="form-group"><label>Target Warrior ID (adversarial mode)</label><input id="population-target-id" type="text" placeholder="Target UUID"></div>
+                    <div class="form-group"><label>Parent Warrior IDs (evolutionary / crossover modes, comma-separated)</label><input id="population-parent-ids" type="text" placeholder="UUID_A, UUID_B"></div>
+                    <button class="btn btn-success" onclick="generatePopulation()">Generate Training Population</button>
+                    <div id="factory-output" class="code-block"></div>
+                    <h2>Generated Training Pool</h2>
+                    <div id="training-pool-list"></div>
+                    <h2>Import Warrior</h2>
+                    <div class="form-group"><label>Warrior package (.warriorpack) or JSON</label><input id="warrior-file" type="file" accept=".warriorpack,.json,.warrior"></div>
+                    <button class="btn" onclick="importWarrior()">Import into Ludus</button>
+                    <div class="form-group"><label>Genome file (.genome / JSON)</label><input id="genome-file" type="file" accept=".genome,.json"></div>
+                    <div class="form-group"><label>Target Warrior ID</label><input id="genome-target-id" type="text" placeholder="Warrior UUID"></div>
+                    <button class="btn" onclick="importGenome()">Import Genome into Warrior</button>
+                    <div class="form-group"><label>Lineage file (.lineage / JSON)</label><input id="lineage-file" type="file" accept=".lineage,.json"></div>
+                    <div class="form-group"><label>Target Warrior ID</label><input id="lineage-target-id" type="text" placeholder="Warrior UUID"></div>
+                    <button class="btn" onclick="importLineage()">Import Lineage into Warrior</button>
+                    <div class="form-group"><label>Warrior ID to export</label><input id="export-warrior-id" type="text" placeholder="Select a Warrior ID"></div>
+                    <div class="form-group"><label>Export format</label><select id="export-format"><option value="warriorpack">Complete .warriorpack</option><option value="warrior">.warrior</option><option value="genome">.genome</option><option value="lineage">.lineage</option></select></div>
+                    <button class="btn btn-secondary" onclick="exportWarrior()">Export Selected Format</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expedition Team -->
+        <div id="expeditions-tab" class="tab-content">
+            <div class="panel">
+                <h2>Expedition Dispatch</h2>
+                <p>Select 3 to 5 living Warriors from your Ludus. The expedition reuses their ΔCaptN brains and memories.</p>
+                <div class="form-group"><label>Warrior team (Ctrl/Cmd to select multiple)</label><select id="expedition-team" multiple size="8"></select></div>
+                <div class="form-group"><label>Mission</label><select id="expedition-mission"><option value="ancient_ruins">Ancient Ruins</option><option value="cursed_forest">Cursed Forest</option><option value="vampire_dungeon">Vampire Dungeon</option><option value="wolf_territory">Wolf Territory</option><option value="lost_city">Lost City</option></select></div>
+                <div class="form-group"><label>Simulation steps</label><input id="expedition-steps" type="number" min="1" max="500" value="30"></div>
+                <button class="btn btn-success" onclick="launchExpedition()">Launch Expedition</button>
+                <div id="expedition-output" class="code-block"></div>
+            </div>
+        </div>
+
+        <!-- Safe Hub & Quarantine -->
+        <div id="housing-tab" class="tab-content">
+            <div class="panel">
+                <h2>Safe Hub <span id="hub-capacity"></span></h2>
+                <p>Protected environment: no natural infection transmission and no automatic cure. Housed gladiators recover instead of fighting.</p>
+                <div id="hub-slots"></div>
+                <div class="form-group"><label>Gladiator</label><select id="housing-warrior-select"></select></div>
+                <button class="btn btn-success" onclick="admitHousing('safe_hub')">Admit to Safe Hub</button>
+                <button class="btn" onclick="releaseHousing()">Release selected</button>
+                <div id="housing-output" class="code-block"></div>
+            </div>
+            <div class="panel">
+                <h2>Quarantine <span id="quarantine-capacity"></span></h2>
+                <p>Isolation for unstable or transmissible gladiators. Inspectable at all times; release is controlled.</p>
+                <div id="quarantine-slots"></div>
+                <button class="btn btn-warning" onclick="admitHousing('quarantine')">Admit selected to Quarantine</button>
+                <div id="containment-pending"></div>
+            </div>
+        </div>
+
+        <!-- Social Log & Laboratories -->
+        <div id="social-tab" class="tab-content">
+            <div class="panel">
+                <h2>Social Log</h2>
+                <p>Conversations grounded in actual combat and expedition history. No fabricated events.</p>
+                <div class="form-group"><label>Topic filter</label><select id="social-filter" onchange="loadSocial()"><option value="">All topics</option><option value="combat">Combat</option><option value="expedition">Expeditions</option><option value="genome">Genome</option><option value="infection">Infection</option></select></div>
+                <div id="social-entries"></div>
+            </div>
+            <div class="panel">
+                <h2>Laboratories</h2>
+                <p>Each laboratory keeps its own persistent history, linked to gladiator genomes.</p>
+                <div class="form-group"><label>New laboratory name</label><input id="lab-name" type="text" placeholder="Lab name"></div>
+                <div class="form-group"><label>Specialization</label><select id="lab-spec"><option value="unspecialized">Unspecialized</option><option value="vampire">Vampire</option><option value="werewolf">Werewolf</option><option value="stability">Stability</option><option value="mutation">Mutation</option><option value="spells">Spells</option></select></div>
+                <button class="btn btn-success" onclick="createLab()">Create laboratory</button>
+                <div id="lab-list"></div>
+            </div>
+        </div>
+
+        <!-- Ludus Shop & Economy -->
+        <div id="shop-tab" class="tab-content">
+            <div class="panel">
+                <h2>Ludus Treasury</h2>
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="value" id="shop-gold">0</div><div class="label">Gold</div></div>
+                    <div class="stat-box"><div class="value" id="shop-ledger-count">0</div><div class="label">Ledger entries</div></div>
+                </div>
+                <div id="shop-ledger" class="code-block" style="max-height:160px;overflow-y:auto;"></div>
+            </div>
+            <div class="panel">
+                <h2>Buy from Catalog</h2>
+                <div class="form-group"><label>Buy for Warrior</label>
+                    <select id="shop-buy-warrior" onchange="loadShop()"></select></div>
+                <div id="shop-stock"></div>
+            </div>
+            <div class="panel">
+                <h2>Sell Items</h2>
+                <div id="shop-sellable"></div>
+            </div>
+            <div class="panel" id="shop-confirm" style="display:none;">
+                <h2>Confirm purchase</h2>
+                <div id="shop-confirm-body"></div>
+                <button class="btn btn-success" onclick="confirmShopPurchase()">Confirm</button>
+                <button class="btn" onclick="cancelShopPurchase()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Shared Ludus Vault -->
+        <div id="vault-tab" class="tab-content">
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>Warrior Inventory → Vault</h2>
+                    <p class="muted">Sélectionne un Warrior puis dépose ses objets dans le vault partagé. Chaque opération est atomique : aucun objet n'est dupliqué ni perdu.</p>
+                    <div class="form-group"><label>Warrior</label><select id="vault-warrior-select" onchange="loadVaultWarriorItems()"></select></div>
+                    <div id="vault-warrior-items"><p class="empty-note">Sélectionne un Warrior pour voir ses objets.</p></div>
+                </div>
+                <div class="panel">
+                    <h2>Shared Ludus Vault</h2>
+                    <div class="vault-toolbar">
+                        <input id="vault-search" placeholder="Rechercher un objet…" oninput="loadVault()">
+                        <select id="vault-type-filter" onchange="loadVault()"><option value="">Tous types</option><option>WEAPON</option><option>ARMOR</option><option>SHIELD</option><option>ACCESSORY</option><option>MAGIC</option></select>
+                        <select id="vault-rarity-filter" onchange="loadVault()"><option value="">Toutes raretés</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option></select>
+                        <select id="vault-sort" onchange="loadVault()"><option value="name">Trier : Nom</option><option value="rarity">Trier : Rareté</option><option value="damage">Trier : Dégâts</option><option value="defense">Trier : Défense</option></select>
+                    </div>
+                    <div class="form-group"><label>Retirer vers le Warrior</label><select id="vault-withdraw-target"></select></div>
+                    <div id="vault-summary" class="empty-note"></div>
+                    <div id="vault-list"></div>
+                </div>
+            </div>
+            <div class="panel" style="margin-top:20px;">
+                <h2>Transfer Warrior → Warrior (via vault)</h2>
+                <p class="muted">Transfert explicite d'un objet d'un Warrior à un autre, en passant par le vault. L'objet ne va jamais directement à un allié sans passer par le vault.</p>
+                <div class="editor-row">
+                    <div class="form-group"><label>Source</label><select id="vault-transfer-source" onchange="loadVaultTransferItems()"></select></div>
+                    <div class="form-group"><label>Objet</label><select id="vault-transfer-item"></select></div>
+                    <div class="form-group"><label>Destination</label><select id="vault-transfer-dest"></select></div>
+                </div>
+                <button class="btn" onclick="transferVaultItem()">Transfer via Vault</button>
+                <div id="vault-transfer-output" class="code-block" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <!-- Dead Warriors -->
+        <div id="dead-tab" class="tab-content">
+            <div class="panel">
+                <h2>Dead Warriors</h2>
+                <p class="muted">Warriors décédés : cause de mort, dernier équipement connu, génome et lignée préservés. La mort n'est pas la suppression définitive — supprime explicitement si souhaité.</p>
+                <button class="btn btn-secondary" onclick="loadDeadWarriors()">Refresh</button>
+                <div id="dead-list"></div>
+            </div>
+        </div>
+
+        <!-- Genome Discovery: isolated AI research mode -->
+        <div id="genome-discovery-tab" class="tab-content">
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>Genome Discovery <span class="badge" id="gd-isolation">isolated</span></h2>
+                    <p class="muted">Recherche IA isolée : farm des génomes produits par machine dans un bac à sable séparé du jeu réel. Le LLM est le chemin principal ; le générateur déterministe est une <b>option explicite</b>, jamais un fallback silencieux. Seul le pont « Import to Ludus » fait passer un génome découvert dans le vrai jeu.</p>
+                    <div id="gd-status" class="code-block" aria-live="polite">Loading status…</div>
+                    <div class="form-group"><label>Research brief (optionnel — guide le LLM)</label>
+                        <textarea id="gd-brief" style="min-height:90px;" placeholder="ex: tank robuste avec forte perception, programme défensif"></textarea>
+                    </div>
+                    <div class="editor-row">
+                        <div class="form-group"><label>Provider</label>
+                            <select id="gd-provider">
+                                <option value="">auto (env)</option>
+                                <option value="lmstudio">LM Studio (local)</option>
+                                <option value="openrouter">OpenRouter (cloud)</option>
+                                <option value="none">none</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Count</label><input id="gd-count" type="number" min="1" max="10" value="1"></div>
+                    </div>
+                    <div class="form-group"><label class="trait-control" style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" id="gd-deterministic" style="width:auto;margin:0;">
+                        <span>Option déterministe (offline) — utiliser le générateur déterministe au lieu du LLM</span>
+                    </label></div>
+                    <button class="btn btn-success" onclick="farmGenomes()">Farm Genomes</button>
+                    <button class="btn btn-secondary" onclick="loadGenomeDiscovery()">Refresh</button>
+                    <div id="gd-farm-output" class="code-block" aria-live="polite"></div>
+                </div>
+                <div class="panel">
+                    <h2>Discovered Genomes</h2>
+                    <p class="muted">Chaque génome est validé (génome + programme ΔCaptN) et évalué en combat isolé. L'import vers le Ludus est l'unique pont contrôlé.</p>
+                    <div id="gd-results"><p class="empty-note">Aucun génome découvert pour l'instant.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warrior Editor Modal -->
+    <div class="modal-overlay" id="editor-overlay" onclick="if(event.target===this)closeWarriorEditor()">
+        <div class="modal">
+            <div class="modal-head">
+                <h2 id="editor-title">Warrior Editor</h2>
+                <button class="modal-close" onclick="closeWarriorEditor()" title="Close">×</button>
+            </div>
+            <div id="editor-body"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStatus();
+            setInterval(loadStatus, 2000);
+            loadCommands();
+            loadTrainingPool();
+            loadStudioSchema();
+            setStudioMode();
+            compileBehavior();
+        });
+
+        async function loadStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                // Update arena
+                document.getElementById('arena-display').textContent = data.ascii;
+                
+                // Update stats
+                document.getElementById('step-count').textContent = data.step || 0;
+                document.getElementById('generation-count').textContent = data.generation || 0;
+                document.getElementById('warriors-alive').textContent = data.warriors ? data.warriors.filter(w => w.alive).length : 0;
+                document.getElementById('enemies-alive').textContent = data.enemies ? data.enemies.filter(e => e.alive).length : 0;
+                const goldEl = document.getElementById('gold-count');
+                if (goldEl) goldEl.textContent = data.gold ?? 0;
+                
+                // Update warrior list
+                if (data.warriors) {
+                    document.getElementById('warrior-list').innerHTML = data.warriors.map(w => `
+                        <div class="warrior-card">
+                            <h3>${escapeHtml(w.name)} ${w.alive ? '<span style="color: var(--success-color);">✓</span>' : '<span style="color: var(--danger-color);">✗</span>'}</h3>
+                            <div class="info">ID: <span>${escapeHtml(w.id)}</span> <button class="id-copy" onclick="copyId('${escapeHtml(w.id)}')" title="Copy Warrior ID">copy</button></div>
+                            <div class="info">HP: <span>${w.hp.toFixed(1)}/${w.max_hp}</span></div>
+                            <div class="info">Level: <span>${w.level ?? 1}</span> | XP: <span>${w.xp ?? 0}/${w.xp_to_next ?? 100}</span> (${w.progress_pct ?? 0}%)</div>
+                            <div class="info">Stamina: <span>${w.stamina.toFixed(1)}/${w.max_stamina}</span></div>
+                            <div class="info">Position: <span>${JSON.stringify(w.position)}</span></div>
+                            <button class="btn" onclick="openWarriorEditor('${escapeHtml(w.id)}')">Edit Warrior</button>
+                        </div>
+                    `).join('');
+                }
+                
+                // Update enemy list
+                if (data.enemies) {
+                    document.getElementById('enemy-list').innerHTML = data.enemies.map(e => `
+                        <div class="warrior-card">
+                            <h3>${e.name} ${e.alive ? '<span style="color: var(--danger-color);">✗</span>' : '<span style="color: #666;">✓</span>'}</h3>
+                            <div class="info">HP: <span>${e.hp.toFixed(1)}/${e.max_hp}</span></div>
+                            <div class="info">Position: <span>${JSON.stringify(e.position)}</span></div>
+                        </div>
+                    `).join('');
+                }
+                if (data.ludus) {
+                    document.getElementById('ludus-capacity').textContent = `Capacity: ${data.ludus.capacity}`;
+                    document.getElementById('ludus-list').innerHTML = data.ludus.slots.map(w => `
+                        <div class="warrior-card"><h3>Slot ${w.slot}: ${escapeHtml(w.name)} ${w.alive ? '<span style="color: var(--success-color);">✓</span>' : '<span style="color: var(--danger-color);">✗</span>'}</h3>
+                        <div class="info">ID: <span>${escapeHtml(w.id)}</span> <button class="id-copy" onclick="copyId('${escapeHtml(w.id)}')" title="Copy Warrior ID">copy</button></div>
+                        <div class="info">Generation: <span>${w.generation}</span> | ${escapeHtml(w.archetype)}</div>
+                        <button class="btn" onclick="openWarriorEditor('${escapeHtml(w.id)}')">Edit Warrior</button>
+                        <button class="btn btn-secondary" onclick="setExportId('${escapeHtml(w.id)}')">Use ID for export</button></div>`).join('') || '<p>No Warriors in Ludus.</p>';
+                    const team = document.getElementById('expedition-team');
+                    const previous = Array.from(team.selectedOptions).map(o => o.value);
+                    team.innerHTML = data.ludus.slots.filter(w => w.alive).map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (Slot ${w.slot})</option>`).join('');
+                    Array.from(team.options).forEach(o => { if (previous.includes(o.value)) o.selected = true; });
+                }
+                loadTrainingPool();
+            } catch (e) {
+                console.error('Failed to load status:', e);
+            }
+        }
+
+        async function runStep() {
+            try {
+                const response = await fetch('/api/run', { method: 'POST' });
+                const data = await response.json();
+                showToast('Step completed', 'success');
+            } catch (e) {
+                showToast('Failed to run step', 'error');
+            }
+        }
+
+        async function runSimulation() {
+            try {
+                const response = await fetch('/api/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ steps: 10 })
+                });
+                const data = await response.json();
+                showToast(`Simulation complete: ${data.steps} steps`, 'success');
+            } catch (e) {
+                showToast('Failed to run simulation', 'error');
+            }
+        }
+
+        async function evolve() {
+            try {
+                const response = await fetch('/api/evolve', { method: 'POST' });
+                const data = await response.json();
+                showToast(`Evolved to generation ${data.generation}`, 'success');
+            } catch (e) {
+                showToast('Failed to evolve', 'error');
+            }
+        }
+
+        async function resetSim() {
+            try {
+                const response = await fetch('/api/reset', { method: 'POST' });
+                const data = await response.json();
+                showToast('Simulation reset', 'success');
+            } catch (e) {
+                showToast('Failed to reset', 'error');
+            }
+        }
+
+        async function addEnemy() {
+            try {
+                const response = await fetch('/api/add-enemy', { method: 'POST' });
+                const data = await response.json();
+                showToast('Enemy added', 'success');
+            } catch (e) {
+                showToast('Failed to add enemy', 'error');
+            }
+        }
+
+        async function runInterpreter() {
+            const code = document.getElementById('code-input').value;
+            if (!code) {
+                showToast('Please enter code', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/interpreter', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const data = await response.json();
+                
+                document.getElementById('interpreter-output').textContent = JSON.stringify(data, null, 2);
+            } catch (e) {
+                showToast('Failed to run interpreter', 'error');
+            }
+        }
+
+        function loadExample() {
+            const example = `START:
+    CORE:
+        SET identity = "CAPTN"
+        SET survival_priority = 100
+        SET aggression = 65
+
+    PERCEPTION:
+        RUN SCAN_ENVIRONMENT
+        RUN DETECT_THREATS
+
+    ANALYSIS:
+        RUN ANALYZE_OPPONENT
+        RUN PREDICT_NEXT_ACTION
+
+    COMBAT:
+        IF enemy_distance < 3 THEN
+            RUN EXECUTE_ATTACK
+        ELSE
+            RUN EXECUTE_DEFENSE
+        END
+
+    LEARN:
+        RUN OBSERVE
+        RUN ANALYZE
+        RUN LEARN
+
+    JUMP PERCEPTION`;
+            document.getElementById('code-input').value = example;
+        }
+
+        async function loadCommands() {
+            try {
+                const response = await fetch('/api/commands');
+                const data = await response.json();
+                
+                const categories = {};
+                Object.entries(data.commands).forEach(([name, cmd]) => {
+                    if (!categories[cmd.category]) {
+                        categories[cmd.category] = [];
+                    }
+                    categories[cmd.category].push({ name, ...cmd });
+                });
+                
+                let html = '';
+                Object.entries(categories).forEach(([cat, cmds]) => {
+                    html += `<h3 style="color: var(--accent-color); margin: 20px 0 10px 0;">${cat}</h3>`;
+                    html += '<div class="code-block">';
+                    cmds.forEach(cmd => {
+                        html += `${cmd.syntax} <span style="opacity:0.7;">&mdash; ${cmd.description || ''}</span><br>`;
+                    });
+                    html += '</div>';
+                });
+                
+                document.getElementById('commands-list').innerHTML = html;
+            } catch (e) {
+                console.error('Failed to load commands:', e);
+            }
+        }
+
+        function showTab(tabName, button) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            if (button) button.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            if (tabName === 'vault') { refreshWarriorSelectors(); loadVault(); }
+            if (tabName === 'shop') { refreshWarriorSelectors().finally(loadShop); loadEconomy(); }
+            if (tabName === 'dead') { loadDeadWarriors(); }
+            if (tabName === 'housing') { loadHousing(); }
+            if (tabName === 'social') { loadSocial(); loadLabs(); }
+            if (tabName === 'genome-discovery') { loadGenomeDiscovery(); }
+        }
+
+        // ---- Genome Discovery (isolated AI research mode) ----
+        async function loadGenomeDiscovery() {
+            try {
+                const status = await (await fetch('/api/genome-discovery/status')).json();
+                const iso = document.getElementById('gd-isolation');
+                if (iso) iso.textContent = status.isolation || 'isolated';
+                const llmLine = status.llm_configured
+                    ? `LLM: <span style="color:var(--success-color);">configured</span> (${escapeHtml(status.provider)} · ${escapeHtml(status.model)})`
+                    : `LLM: <span style="color:var(--warning-color);">offline/unconfigured</span> (${escapeHtml(status.provider)})`;
+                document.getElementById('gd-status').innerHTML =
+                    `${llmLine}<br>Storage: ${escapeHtml(status.storage_path)}<br>` +
+                    `Discovered: ${status.discovered_count ?? 0} · deterministic option: ${status.deterministic_option ? 'yes (opt-in)' : 'no'}` +
+                    `<br><span style="opacity:.75;">${escapeHtml(status.note || '')}</span>`;
+            } catch (e) { document.getElementById('gd-status').textContent = 'Could not load Genome Discovery status.'; }
+            try {
+                const data = await (await fetch('/api/genome-discovery/results')).json();
+                const host = document.getElementById('gd-results');
+                const genomes = data.genomes || [];
+                if (!genomes.length) { host.innerHTML = '<p class="empty-note">Aucun génome découvert pour l\'instant.</p>'; return; }
+                host.innerHTML = genomes.map(g => {
+                    const ev = g.evaluation || {};
+                    const evLine = ev.skipped ? 'evaluation skipped'
+                        : `eval: ${ev.steps ?? '?'} steps · dmg dealt ${ev.damage_dealt ?? 0} · taken ${ev.damage_received ?? 0} · ${ev.won ? 'WON' : (ev.survived ? 'survived' : 'lost')}`;
+                    return `<div class="warrior-card">
+                        <h3>${escapeHtml(g.name)} <span class="badge">${escapeHtml(g.genome_id)}</span></h3>
+                        <div class="info">Archetype: <span>${escapeHtml(g.archetype)}</span> · Source: <span>${escapeHtml(g.source)}</span></div>
+                        <div class="info">Genome valid: <span>${g.genome_valid ? 'yes' : 'no'}</span> · Program valid: <span>${g.program_valid ? 'yes' : 'no'}</span></div>
+                        <div class="info">${escapeHtml(evLine)}</div>
+                        <button class="btn btn-success" onclick="importGenomeToLudus('${escapeHtml(g.genome_id)}')">Import to Ludus</button>
+                    </div>`;
+                }).join('');
+            } catch (e) { document.getElementById('gd-results').textContent = 'Could not load discovered genomes.'; }
+        }
+
+        async function farmGenomes() {
+            const out = document.getElementById('gd-farm-output');
+            const payload = {
+                brief: document.getElementById('gd-brief').value.trim(),
+                count: Number(document.getElementById('gd-count').value) || 1,
+                provider: document.getElementById('gd-provider').value || null,
+                deterministic: document.getElementById('gd-deterministic').checked,
+            };
+            out.textContent = 'Farming…';
+            try {
+                const response = await fetch('/api/genome-discovery/farm', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload) });
+                const data = await response.json();
+                if (response.ok) {
+                    out.textContent = JSON.stringify(data, null, 2);
+                    showToast(`Farmed ${data.count} genome(s)`, 'success');
+                    loadGenomeDiscovery();
+                } else if (data.llm_offline) {
+                    out.textContent = `LLM offline: ${data.error}\n\nCoche « Option déterministe » pour farmer hors-ligne, ou configure le LLM (LM Studio / OpenRouter).`;
+                    showToast('LLM offline — deterministic is an explicit option only', 'error');
+                } else {
+                    out.textContent = JSON.stringify(data, null, 2);
+                    showToast(data.error || 'Farm failed', 'error');
+                }
+            } catch (e) { out.textContent = 'Request failed: ' + e; }
+        }
+
+        async function importGenomeToLudus(genomeId) {
+            const confirmed = window.confirm(`Import discovered genome ${genomeId} into the Ludus?\n\nThis is the only controlled bridge from AI research into the live game.`);
+            if (!confirmed) return;
+            try {
+                const response = await fetch('/api/genome-discovery/import-to-ludus', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ genome_id: genomeId }) });
+                const data = await response.json();
+                if (response.ok) {
+                    showToast(`Imported ${data.genome_id} into Ludus slot ${data.slot}`, 'success');
+                    loadStatus();
+                } else showToast(data.error || 'Import failed', 'error');
+            } catch (e) { showToast('Import request failed', 'error'); }
+        }
+
+        // ---- Safe Hub / Quarantine ----
+        async function refreshHousingSelect() {
+            try {
+                const data = await (await fetch('/api/warriors')).json();
+                const options = (data.slots || []).map(w =>
+                    `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (Slot ${w.slot})</option>`).join('');
+                const el = document.getElementById('housing-warrior-select');
+                if (el) { const prev = el.value; el.innerHTML = options;
+                    if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; }
+            } catch (e) { console.error('housing roster refresh failed', e); }
+        }
+
+        function renderHousingZone(containerId, zone, quarantine) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            const rows = [];
+            for (let i = 0; i < zone.capacity; i++) {
+                const slot = (zone.slots || []).find(s => s.slot === i);
+                if (!slot || slot.empty) {
+                    rows.push(`<div style="border:1px solid var(--border);padding:6px;margin:4px 0;">[${String(i).padStart(2, '0')}] EMPTY</div>`);
+                } else if (quarantine) {
+                    const inf = Object.entries(slot.infections || {}).map(([t, v]) =>
+                        `${escapeHtml(t)} (${escapeHtml(v.stage_label || v.stage)}, severity ${v.severity})`).join('; ') || 'clean';
+                    rows.push(`<div style="border:1px solid var(--border);padding:6px;margin:4px 0;">[${String(i).padStart(2, '0')}] ${escapeHtml(slot.name)} — ${inf} — stability ${slot.genome_stability ?? '?'}${slot.requires_containment ? ' — REQUIRES CONTAINMENT' : ''}</div>`);
+                } else {
+                    const hp = slot.health || {};
+                    rows.push(`<div style="border:1px solid var(--border);padding:6px;margin:4px 0;">[${String(i).padStart(2, '0')}] ${escapeHtml(slot.name)} — HP ${hp.current ?? '?'}/${hp.max ?? '?'} — recovering</div>`);
+                }
+            }
+            el.innerHTML = rows.join('');
+        }
+
+        async function loadHousing() {
+            await refreshHousingSelect();
+            try {
+                const data = await (await fetch('/api/housing')).json();
+                document.getElementById('hub-capacity').textContent = `— CAPACITY: ${data.safe_hub.occupied} / ${data.safe_hub.capacity}`;
+                document.getElementById('quarantine-capacity').textContent = `— CAPACITY: ${data.quarantine.occupied} / ${data.quarantine.capacity}`;
+                renderHousingZone('hub-slots', data.safe_hub, false);
+                renderHousingZone('quarantine-slots', data.quarantine, true);
+                const pend = data.containment_pending || [];
+                document.getElementById('containment-pending').innerHTML = pend.length
+                    ? '<h3>Requires containment</h3><ul>' + pend.map(p => `<li>${escapeHtml(String(p.warrior_id))} — ${escapeHtml(String(p.reason || ''))}</li>`).join('') + '</ul>'
+                    : '';
+            } catch (e) { document.getElementById('housing-output').textContent = 'Failed to load housing: ' + e; }
+        }
+
+        async function admitHousing(zone) {
+            const warriorId = document.getElementById('housing-warrior-select').value;
+            const out = document.getElementById('housing-output');
+            try {
+                const response = await fetch('/api/housing/admit', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ warrior_id: warriorId, zone: zone }) });
+                const data = await response.json();
+                out.textContent = response.ok ? `Admitted to ${zone} (slot ${data.slot}).` : `Error: ${data.error}`;
+                loadHousing();
+            } catch (e) { out.textContent = 'Request failed: ' + e; }
+        }
+
+        async function releaseHousing() {
+            const warriorId = document.getElementById('housing-warrior-select').value;
+            const out = document.getElementById('housing-output');
+            try {
+                const response = await fetch('/api/housing/release', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ warrior_id: warriorId }) });
+                const data = await response.json();
+                out.textContent = response.ok ? 'Released.' : `Error: ${data.error}`;
+                loadHousing();
+            } catch (e) { out.textContent = 'Request failed: ' + e; }
+        }
+
+        // ---- Social Log / Laboratories ----
+        async function loadSocial() {
+            const topic = document.getElementById('social-filter').value;
+            const el = document.getElementById('social-entries');
+            try {
+                const url = topic ? `/api/social_log?topic=${encodeURIComponent(topic)}&limit=50` : '/api/social_log?limit=50';
+                const data = await (await fetch(url)).json();
+                const entries = data.entries || [];
+                if (!entries.length) { el.innerHTML = '<p>No social entries yet. Run the simulation to generate grounded conversations.</p>'; return; }
+                el.innerHTML = entries.slice().reverse().map(e => {
+                    const lines = (e.lines || []).map(l => `<div><strong>${escapeHtml(l.speaker || '?')}:</strong> ${escapeHtml(l.text || '')}</div>`).join('');
+                    const grounded = e.grounded_on ? `<div style="opacity:0.7;font-size:0.85em;">grounded on: ${escapeHtml(String(e.grounded_on))}</div>` : '';
+                    return `<div style="border:1px solid var(--border);padding:8px;margin:6px 0;"><div><strong>${escapeHtml(e.topic || 'conversation')}</strong> — ${(e.participants || []).join(' vs ')}</div>${lines}${grounded}</div>`;
+                }).join('');
+            } catch (err) { el.textContent = 'Failed to load social log: ' + err; }
+        }
+
+        async function loadLabs() {
+            const el = document.getElementById('lab-list');
+            try {
+                const data = await (await fetch('/api/laboratories')).json();
+                const labs = data.labs || [];
+                if (!labs.length) { el.innerHTML = '<p>No laboratories yet. Create one to hook genome/infection events.</p>'; return; }
+                el.innerHTML = labs.map(l => `<div style="border:1px solid var(--border);padding:6px;margin:4px 0;">${escapeHtml(l.name)} (${escapeHtml(l.specialization)}) — ${l.experiments} experiments — ${escapeHtml(l.lab_id)}</div>`).join('');
+            } catch (err) { el.textContent = 'Failed to load laboratories: ' + err; }
+        }
+
+        async function createLab() {
+            const name = document.getElementById('lab-name').value.trim();
+            const specialization = document.getElementById('lab-spec').value;
+            const out = document.getElementById('lab-list');
+            if (!name) { out.textContent = 'Laboratory name required.'; return; }
+            try {
+                const response = await fetch('/api/laboratories/create', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name, specialization: specialization }) });
+                const data = await response.json();
+                out.textContent = response.ok ? `Created laboratory ${data.lab.lab_id}.` : `Error: ${data.error}`;
+                document.getElementById('lab-name').value = '';
+                loadLabs();
+            } catch (e) { out.textContent = 'Request failed: ' + e; }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+
+        async function generatePopulation() {
+            const count = Number(document.getElementById('population-count').value);
+            const mode = document.getElementById('population-mode').value;
+            const target_id = document.getElementById('population-target-id').value.trim();
+            const parent_ids = document.getElementById('population-parent-ids').value.split(',').map(x => x.trim()).filter(Boolean);
+            const response = await fetch('/api/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({count, mode, target_id, parent_ids})});
+            const data = await response.json();
+            document.getElementById('factory-output').textContent = JSON.stringify(data, null, 2);
+            if (response.ok) { showToast(`Generated ${data.generated} Warriors`, 'success'); loadStatus(); }
+            else showToast(data.error || 'Generation failed', 'error');
+        }
+
+        async function expandLudus() {
+            const response = await fetch('/api/ludus/expand', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({slots:5})});
+            const data = await response.json();
+            if (response.ok) { showToast(`Ludus capacity: ${data.capacity}`, 'success'); loadStatus(); }
+            else showToast(data.error || 'Expansion failed', 'error');
+        }
+
+        async function importWarrior() {
+            const file = document.getElementById('warrior-file').files[0];
+            if (!file) { showToast('Choose a Warrior file first', 'error'); return; }
+            const form = new FormData(); form.append('file', file);
+            const response = await fetch('/api/import?mode=clone', {method:'POST', body:form});
+            const data = await response.json();
+            document.getElementById('factory-output').textContent = JSON.stringify(data, null, 2);
+            if (response.ok) { showToast(`Imported into slot ${data.slot}`, 'success'); loadStatus(); }
+            else showToast(data.error || 'Import failed', 'error');
+        }
+
+        function exportWarrior() {
+            const id = document.getElementById('export-warrior-id').value.trim();
+            const format = document.getElementById('export-format').value;
+            if (!id) { showToast('Enter a Warrior ID', 'error'); return; }
+            window.location.href = `/api/export/${encodeURIComponent(id)}?format=${encodeURIComponent(format)}`;
+        }
+
+        async function importGenome() {
+            const id = document.getElementById('genome-target-id').value.trim();
+            const file = document.getElementById('genome-file').files[0];
+            if (!id || !file) { showToast('Select a genome file and target Warrior', 'error'); return; }
+            const form = new FormData(); form.append('file', file);
+            const response = await fetch(`/api/warriors/${encodeURIComponent(id)}/genome`, {method:'POST', body:form});
+            const data = await response.json();
+            document.getElementById('factory-output').textContent = JSON.stringify(data, null, 2);
+            showToast(response.ok ? 'Genome imported' : (data.error || 'Genome import failed'), response.ok ? 'success' : 'error');
+        }
+
+        async function importLineage() {
+            const id = document.getElementById('lineage-target-id').value.trim();
+            const file = document.getElementById('lineage-file').files[0];
+            if (!id || !file) { showToast('Select a lineage file and target Warrior', 'error'); return; }
+            const form = new FormData(); form.append('file', file);
+            const response = await fetch(`/api/warriors/${encodeURIComponent(id)}/lineage`, {method:'POST', body:form});
+            const data = await response.json();
+            document.getElementById('factory-output').textContent = JSON.stringify(data, null, 2);
+            showToast(response.ok ? 'Lineage imported' : (data.error || 'Lineage import failed'), response.ok ? 'success' : 'error');
+            loadStatus();
+        }
+
+        function setExportId(id) {
+            document.getElementById('export-warrior-id').value = id;
+            document.getElementById('program-warrior-id').value = id;
+            document.getElementById('genome-target-id').value = id;
+            document.getElementById('lineage-target-id').value = id;
+            document.getElementById('studio-target-id').value = id;
+            fetch(`/api/warriors/${encodeURIComponent(id)}/genome`).then(r=>r.json()).then(d=>renderGenome(d.genome || d)).catch(()=>{});
+        }
+
+        async function installProgram() {
+            const id = document.getElementById('program-warrior-id').value.trim();
+            const code = document.getElementById('code-input').value;
+            if (!id || !code) { showToast('Enter a Warrior ID and program', 'error'); return; }
+            const response = await fetch(`/api/warriors/${encodeURIComponent(id)}/program`, {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code})
+            });
+            const data = await response.json();
+            document.getElementById('interpreter-output').textContent = JSON.stringify(data, null, 2);
+            showToast(response.ok ? 'ΔCaptN program installed' : (data.error || 'Program rejected'), response.ok ? 'success' : 'error');
+        }
+
+        async function loadTrainingPool() {
+            const container = document.getElementById('training-pool-list');
+            if (!container) return;
+            try {
+                const response = await fetch('/api/training-pool?limit=40');
+                const data = await response.json();
+                container.innerHTML = data.warriors.map(w => `
+                    <div class="warrior-card"><h3>${escapeHtml(w.name)}</h3>
+                    <div class="info">${escapeHtml(w.archetype)} | Generation ${w.generation}</div>
+                    <button class="btn" onclick="adoptTrainingWarrior('${escapeHtml(w.id)}')">Adopt into Ludus</button></div>`).join('') || '<p>Training pool is empty.</p>';
+            } catch (e) { container.textContent = 'Could not load training pool.'; }
+        }
+
+        async function adoptTrainingWarrior(id) {
+            const response = await fetch('/api/ludus/adopt', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_id:id})});
+            const data = await response.json();
+            showToast(response.ok ? `Adopted into slot ${data.slot}` : (data.error || 'Adoption failed'), response.ok ? 'success' : 'error');
+            loadStatus(); loadTrainingPool();
+        }
+
+        async function launchExpedition() {
+            const ids = Array.from(document.getElementById('expedition-team').selectedOptions).map(o => o.value);
+            const mission = document.getElementById('expedition-mission').value;
+            const steps = Number(document.getElementById('expedition-steps').value);
+            const response = await fetch('/api/expedition', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_ids:ids, mission, steps})});
+            const data = await response.json();
+            document.getElementById('expedition-output').textContent = JSON.stringify(data, null, 2);
+            if (response.ok) { showToast(data.success ? 'Expedition completed successfully' : 'Expedition returned with losses', 'success'); loadStatus(); }
+            else showToast(data.error || 'Expedition failed', 'error');
+        }
+
+
+        async function loadStudioSchema() {
+            const host = document.getElementById('studio-traits');
+            try {
+                const response = await fetch('/api/studio/schema');
+                const schema = await response.json();
+                host.innerHTML = Object.entries(schema.traits).map(([name, meta], index) => {
+                    const baseline = Number(meta.baseline);
+                    const visibility = index >= 6 ? 'advanced-trait' : '';
+                    return `<label class="trait-control ${visibility}">${escapeHtml(name)} <small>${escapeHtml(meta.category)}</small><output>${baseline.toFixed(2)}</output><input type="range" min="0" max="1" step=".01" value="${baseline}" data-trait="${escapeHtml(name)}" data-baseline="${baseline}" data-touched="false" oninput="this.dataset.touched='true';this.previousElementSibling.value=Number(this.value).toFixed(2)"></label>`;
+                }).join('');
+            } catch (error) { host.textContent = 'Could not load genome trait schema.'; }
+        }
+
+        async function createStudioWarrior() {
+            const traits = {};
+            document.querySelectorAll('#studio-traits [data-trait][data-touched="true"]').forEach(el => traits[el.dataset.trait] = Number(el.value));
+            const payload = {name:document.getElementById('studio-name').value, archetype:document.getElementById('studio-archetype').value, traits};
+            const code = document.getElementById('studio-generated-code').value.trim();
+            if (code) payload.program = code;
+            const response = await fetch('/api/studio/create', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+            const data = await response.json();
+            document.getElementById('studio-create-output').textContent = JSON.stringify(data, null, 2);
+            if (response.ok) {
+                document.getElementById('studio-target-id').value = data.warrior.id;
+                setExportId(data.warrior.id);
+                showToast(`Warrior created in Ludus slot ${data.slot}`, 'success');
+                renderGenome(data.genome);
+                loadStatus();
+            } else showToast(data.error || 'Creation failed', 'error');
+        }
+
+        function addBehaviorBlock() {
+            const host = document.getElementById('behavior-blocks');
+            const n = host.querySelectorAll('.behavior-node').length + 1;
+            const node = document.createElement('article');
+            node.className = 'behavior-node';
+            node.innerHTML = `<span class="node-number">${String(n).padStart(2,'0')}</span><div><label>Condition (facultatif)</label><input class="node-condition" placeholder="ex: under_attack"><label>Action</label><select class="node-action"><option>NEURAL_DECIDE</option><option>ATTACK</option><option>BLOCK</option><option>DODGE</option><option>RETREAT</option><option>APPROACH</option><option>EXPLORE</option><option>REST</option><option>LEARN</option></select></div><button class="remove-node" onclick="removeBehaviorBlock(this)" title="Remove block">×</button>`;
+            host.appendChild(node); renumberBehaviorBlocks();
+        }
+        function removeBehaviorBlock(button) { button.closest('.behavior-node').remove(); renumberBehaviorBlocks(); }
+        function renumberBehaviorBlocks() {
+            document.querySelectorAll('.behavior-node .node-number').forEach((el,i) => el.textContent=String(i+1).padStart(2,'0'));
+        }
+        function compileBehavior() {
+            const nodes = Array.from(document.querySelectorAll('.behavior-node'));
+            if (!nodes.length) { showToast('Add at least one behavior block', 'error'); return; }
+            const lines = ['START:', 'PERCEPTION:', '    RUN OBSERVE', 'STRATEGY:'];
+            nodes.forEach(node => {
+                const condition = node.querySelector('.node-condition').value.trim();
+                const action = node.querySelector('.node-action').value;
+                if (condition) lines.push(`    IF ${condition} THEN`, `        RUN ${action}`, '    END');
+                else lines.push(`    RUN ${action}`);
+            });
+            lines.push('LEARN:', '    RUN LEARN', 'JUMP PERCEPTION');
+            document.getElementById('studio-generated-code').value = lines.join('\n');
+            validateStudioProgram();
+        }
+        async function validateStudioProgram() {
+            const code = document.getElementById('studio-generated-code').value;
+            const warrior_id = document.getElementById('studio-target-id').value.trim();
+            const response = await fetch('/api/studio/validate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code, warrior_id})});
+            const data = await response.json();
+            document.getElementById('studio-validation-output').textContent = JSON.stringify(data, null, 2);
+            showToast(data.valid ? 'ΔCaptN program is valid' : (data.error || 'Validation failed'), data.valid ? 'success' : 'error');
+            return data.valid;
+        }
+        async function installStudioProgram() {
+            const id = document.getElementById('studio-target-id').value.trim();
+            const code = document.getElementById('studio-generated-code').value;
+            if (!id || !code.trim()) { showToast('Choose a Warrior and compile a behavior first', 'error'); return; }
+            const response = await fetch(`/api/warriors/${encodeURIComponent(id)}/program`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code})});
+            const data = await response.json();
+            document.getElementById('studio-validation-output').textContent = JSON.stringify(data, null, 2);
+            showToast(response.ok ? 'Behavior installed on Warrior' : (data.error || 'Install failed'), response.ok ? 'success' : 'error');
+        }
+        function setStudioMode() {
+            const mode = document.getElementById('studio-mode').value;
+            document.querySelectorAll('.advanced-trait').forEach(el => el.style.display = mode === 'beginner' ? 'none' : 'block');
+            document.getElementById('studio-generated-code').readOnly = mode !== 'expert';
+            document.querySelectorAll('.node-condition').forEach(el => el.disabled = mode === 'beginner');
+        }
+        function renderGenome(genome) {
+            const host = document.getElementById('studio-genome-summary');
+            if (!genome || !genome.traits) { host.textContent='Genome data unavailable.'; return; }
+            host.innerHTML = Object.entries(genome.traits).map(([name,t]) => {
+                const value = Math.max(0,Math.min(1,Number(t.value)||0));
+                return `<div class="genome-chip"><strong>${escapeHtml(name)}</strong><span>${(value*100).toFixed(0)}%</span><div class="genome-meter"><span style="width:${value*100}%"></span></div><small>${escapeHtml(t.category||'trait')} · mutation ${(Number(t.mutability)||0).toFixed(2)}</small></div>`;
+            }).join('');
+        }
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ================= Warrior lifecycle · vault · dead warriors · editor =================
+        let _rosterCache = [];
+        let _editorWarriorId = null;
+
+        async function copyId(id) {
+            try {
+                await navigator.clipboard.writeText(id);
+                showToast('Warrior ID copied', 'success');
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = id; document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); showToast('Warrior ID copied', 'success'); }
+                catch (e2) { showToast('Copy failed — ID: ' + id, 'error'); }
+                document.body.removeChild(ta);
+            }
+        }
+
+        function closeWarriorEditor() {
+            document.getElementById('editor-overlay').classList.remove('show');
+        }
+
+        async function recruitWarrior() {
+            const name = document.getElementById('recruit-name').value.trim();
+            const archetype = document.getElementById('recruit-archetype').value;
+            const response = await fetch('/api/recruit', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, archetype})});
+            const data = await response.json();
+            document.getElementById('recruit-output').textContent = JSON.stringify(data, null, 2);
+            if (response.ok) {
+                showToast(`Recruited ${data.warrior.name} into slot ${data.slot}`, 'success');
+                loadStatus(); refreshWarriorSelectors();
+            } else showToast(data.error || 'Recruitment failed', 'error');
+        }
+
+        async function refreshWarriorSelectors() {
+            try {
+                const response = await fetch('/api/warriors');
+                const data = await response.json();
+                _rosterCache = data.slots || [];
+                const options = _rosterCache.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (Slot ${w.slot})</option>`).join('');
+                ['vault-warrior-select','vault-withdraw-target','vault-transfer-source','vault-transfer-dest','shop-buy-warrior'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    const prev = el.value;
+                    el.innerHTML = options;
+                    if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+                });
+                loadVaultWarriorItems();
+                loadVaultTransferItems();
+            } catch (e) { console.error('roster refresh failed', e); }
+        }
+
+        async function loadVaultWarriorItems() {
+            const warriorId = document.getElementById('vault-warrior-select').value;
+            const host = document.getElementById('vault-warrior-items');
+            if (!warriorId) { host.innerHTML = '<p class="empty-note">Sélectionne un Warrior.</p>'; return; }
+            try {
+                const response = await fetch(`/api/warriors/${encodeURIComponent(warriorId)}/editor`);
+                const data = await response.json();
+                const items = data.inventory_items || [];
+                if (!items.length) { host.innerHTML = "<p class=\"empty-note\">Ce Warrior n'a aucun objet.</p>"; return; }
+                host.innerHTML = items.map(it => `
+                    <div class="item-row">
+                        <div><strong>${escapeHtml(it.name)}</strong> <span class="badge rarity-${escapeHtml(it.rarity||'Common')}">${escapeHtml(it.rarity||'Common')}</span> <span class="item-meta">${escapeHtml(it.item_type||'?')}</span></div>
+                        <button class="btn" onclick="storeVaultItem('${escapeHtml(it.item_id)}')">→ Vault</button>
+                    </div>`).join('');
+            } catch (e) { host.textContent = 'Could not load Warrior items.'; }
+        }
+
+        async function storeVaultItem(itemId) {
+            const warriorId = document.getElementById('vault-warrior-select').value;
+            const response = await fetch('/api/vault/store', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_id:warriorId, item_id:itemId})});
+            const data = await response.json();
+            if (response.ok) { showToast('Item stored in vault', 'success'); loadVaultWarriorItems(); loadVault(); }
+            else showToast(data.error || 'Store failed', 'error');
+        }
+
+        async function loadVault() {
+            const params = new URLSearchParams();
+            const search = document.getElementById('vault-search').value.trim();
+            const type = document.getElementById('vault-type-filter').value;
+            const rarity = document.getElementById('vault-rarity-filter').value;
+            const sort = document.getElementById('vault-sort').value;
+            if (search) params.set('search', search);
+            if (type) params.set('type', type);
+            if (rarity) params.set('rarity', rarity);
+            params.set('sort_by', sort);
+            try {
+                const response = await fetch('/api/vault?' + params.toString());
+                const data = await response.json();
+                const summary = data.summary || {};
+                document.getElementById('vault-summary').textContent = `Vault: ${summary.total || 0} objet(s)${summary.by_type ? ' · ' + Object.entries(summary.by_type).map(([k,v]) => `${k}:${v}`).join(' ') : ''}`;
+                const host = document.getElementById('vault-list');
+                const items = data.vault || [];
+                if (!items.length) { host.innerHTML = '<p class="empty-note">Le vault est vide.</p>'; return; }
+                host.innerHTML = items.map(it => `
+                    <div class="item-row">
+                        <div><strong>${escapeHtml(it.name)}</strong> <span class="badge rarity-${escapeHtml(it.rarity||'Common')}">${escapeHtml(it.rarity||'Common')}</span> <span class="item-meta">${escapeHtml(it.item_type||'?')} · qty ${it.quantity ?? 1}</span></div>
+                        <button class="btn" onclick="withdrawVaultItem('${escapeHtml(it.item_id)}')">← Withdraw</button>
+                    </div>`).join('');
+            } catch (e) { document.getElementById('vault-list').textContent = 'Could not load vault.'; }
+        }
+
+        async function withdrawVaultItem(itemId) {
+            const warriorId = document.getElementById('vault-withdraw-target').value;
+            if (!warriorId) { showToast('Choose a withdrawal target Warrior', 'error'); return; }
+            const response = await fetch('/api/vault/withdraw', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_id:warriorId, item_id:itemId})});
+            const data = await response.json();
+            if (response.ok) { showToast('Item withdrawn from vault', 'success'); loadVault(); loadVaultWarriorItems(); }
+            else showToast(data.error || 'Withdraw failed', 'error');
+        }
+
+        async function loadVaultTransferItems() {
+            const sourceId = document.getElementById('vault-transfer-source').value;
+            const itemEl = document.getElementById('vault-transfer-item');
+            if (!sourceId) { itemEl.innerHTML = '<option value="">—</option>'; return; }
+            try {
+                const response = await fetch(`/api/warriors/${encodeURIComponent(sourceId)}/editor`);
+                const data = await response.json();
+                const items = data.inventory_items || [];
+                itemEl.innerHTML = items.length
+                    ? items.map(it => `<option value="${escapeHtml(it.item_id)}">${escapeHtml(it.name)}</option>`).join('')
+                    : '<option value="">No items</option>';
+            } catch (e) { itemEl.innerHTML = '<option value="">Error</option>'; }
+        }
+
+        async function transferVaultItem() {
+            const sourceId = document.getElementById('vault-transfer-source').value;
+            const destId = document.getElementById('vault-transfer-dest').value;
+            const itemId = document.getElementById('vault-transfer-item').value;
+            if (!sourceId || !destId || !itemId) { showToast('Choose source, item and destination', 'error'); return; }
+            const response = await fetch('/api/vault/transfer', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({source_id:sourceId, destination_id:destId, item_id:itemId})});
+            const data = await response.json();
+            document.getElementById('vault-transfer-output').textContent = JSON.stringify(data, null, 2);
+            if (response.ok) { showToast('Item transferred via vault', 'success'); loadVault(); loadVaultWarriorItems(); loadVaultTransferItems(); }
+            else showToast(data.error || 'Transfer failed', 'error');
+        }
+
+        async function loadDeadWarriors() {
+            const host = document.getElementById('dead-list');
+            try {
+                const response = await fetch('/api/dead-warriors');
+                const data = await response.json();
+                const dead = data.dead_warriors || [];
+                if (!dead.length) { host.innerHTML = '<p class="empty-note">Aucun Warrior décédé.</p>'; return; }
+                host.innerHTML = dead.map(w => {
+                    const death = w.death_info || {};
+                    const equip = Object.keys(w.equipment || {}).join(', ') || 'none';
+                    return `
+                    <div class="warrior-card dead-card">
+                        <h3>${escapeHtml(w.name)} <span style="color:var(--danger-color);">✗</span></h3>
+                        <div class="info">ID: <span>${escapeHtml(w.id)}</span> <button class="id-copy" onclick="copyId('${escapeHtml(w.id)}')">copy</button></div>
+                        <div class="info">Cause of death: <span>${death.killer_name ? escapeHtml(death.killer_name) + ' (' + escapeHtml(death.cause || '?') + ')' : 'unknown'}</span></div>
+                        <div class="info">Generation: <span>${w.generation}</span> | Archetype: <span>${escapeHtml(w.archetype)}</span> | Genome valid: <span>${w.genome_valid ? 'yes' : 'no'}</span></div>
+                        <div class="info">Lineage: <span>${(w.lineage || []).length ? escapeHtml((w.lineage || []).join(' → ')) : 'none'}</span></div>
+                        <div class="info">Last equipment slots: <span>${escapeHtml(equip)}</span></div>
+                        <button class="btn btn-danger" onclick="deleteWarrior('${escapeHtml(w.id)}', 'vault')">Delete permanently</button>
+                    </div>`;
+                }).join('');
+            } catch (e) { host.textContent = 'Could not load dead warriors.'; }
+        }
+
+        async function deleteWarrior(id, disposal) {
+            disposal = disposal || 'vault';
+            const disposalLabel = disposal === 'vault' ? 'moved to the shared vault' : disposal === 'world' ? 'dropped to the world' : 'destroyed';
+            const confirmed = window.confirm(`Permanently delete this Warrior?\n\nIt will be removed from the Ludus and the simulation. Its equipment will be ${disposalLabel}. Lineage is preserved in the deletion log.\n\nThis cannot be undone.`);
+            if (!confirmed) return;
+            const response = await fetch(`/api/warriors/${encodeURIComponent(id)}`, {method:'DELETE', headers:{'Content-Type':'application/json'}, body:JSON.stringify({confirm:id, disposal})});
+            const data = await response.json();
+            if (response.ok) { showToast('Warrior deleted', 'success'); loadDeadWarriors(); loadStatus(); refreshWarriorSelectors(); }
+            else showToast(data.error || 'Deletion failed', 'error');
+        }
+
+        async function openWarriorEditor(id) {
+            try {
+                const response = await fetch(`/api/warriors/${encodeURIComponent(id)}/editor`);
+                if (!response.ok) { showToast('Warrior not found', 'error'); return; }
+                const w = await response.json();
+                _editorWarriorId = id;
+                document.getElementById('editor-title').textContent = `${w.identity.name} — Warrior Editor`;
+                const genomeTraits = Object.entries((w.genome || {}).traits || {}).map(([name, t]) => {
+                    const value = Math.max(0, Math.min(1, Number(t.value) || 0));
+                    return `<div class="genome-chip"><strong>${escapeHtml(name)}</strong><span>${(value * 100).toFixed(0)}%</span><div class="genome-meter"><span style="width:${value * 100}%"></span></div><small>${escapeHtml(t.category || 'trait')}</small></div>`;
+                }).join('');
+                const stats = w.statistics || {};
+                const statPills = [
+                    ['Health', `${(w.health ?? 0).toFixed(1)}/${w.max_health}`],
+                    ['Stamina', `${(w.stamina ?? 0).toFixed(1)}/${w.max_stamina}`],
+                    ['Mana', `${(w.mana ?? 0).toFixed(1)}/${w.max_mana}`],
+                    ['Level', stats.level ?? '—'], ['XP', stats.experience ?? '—'],
+                    ['Strength', stats.strength ?? '—'], ['Dexterity', stats.dexterity ?? '—'],
+                    ['Intelligence', stats.intelligence ?? '—'], ['Defense', stats.defense ?? '—'],
+                ].map(([k, v]) => `<span class="stat-pill">${k}: <b>${escapeHtml(String(v))}</b></span>`).join(' ');
+                const inventoryItems = (w.inventory_items || []).map(it => `
+                    <div class="item-row"><div><strong>${escapeHtml(it.name)}</strong> <span class="badge rarity-${escapeHtml(it.rarity || 'Common')}">${escapeHtml(it.rarity || 'Common')}</span> <span class="item-meta">${escapeHtml(it.item_type || '?')}</span></div>
+                    <button class="btn" onclick="editorStoreItem('${escapeHtml(it.item_id)}')">→ Vault</button></div>`).join('') || '<p class="empty-note">No items.</p>';
+                const equipment = Object.entries(w.equipment || {}).map(([slot, iid]) => `<div class="item-row"><span>${escapeHtml(slot)}</span><span class="item-meta">${escapeHtml(iid)}</span></div>`).join('') || '<p class="empty-note">Nothing equipped.</p>';
+                document.getElementById('editor-body').innerHTML = `
+                    <div class="editor-section">
+                        <h4>Identity</h4>
+                        <div class="info">Name: <span>${escapeHtml(w.identity.name)}</span></div>
+                        <div class="info">ID: <span>${escapeHtml(w.id)}</span> <button class="id-copy" onclick="copyId('${escapeHtml(w.id)}')">copy</button></div>
+                        <div class="info">Class: <span>${escapeHtml(w.class)}</span> · Status: <span>${escapeHtml(w.status)}</span> · Generation: <span>${(w.genome || {}).generation ?? '—'}</span></div>
+                        <div class="info">Lineage: <span>${(w.lineage || []).length ? escapeHtml((w.lineage || []).join(' → ')) : 'none'}</span></div>
+                        <div class="info">Genome valid: <span>${w.genome_valid ? 'yes' : 'no'}</span></div>
+                    </div>
+                    <div class="editor-section">
+                        <h4>ΔCaptN Code</h4>
+                        <textarea id="editor-code" spellcheck="false" style="min-height:180px;">${escapeHtml(w.behavior_program || '')}</textarea>
+                        <div style="margin-top:8px;">
+                            <button class="btn btn-secondary" onclick="editorValidateCode()">Validate</button>
+                            <button class="btn btn-success" onclick="editorInstallCode()">Save &amp; Install</button>
+                        </div>
+                        <div id="editor-code-output" class="code-block" aria-live="polite"></div>
+                    </div>
+                    <div class="editor-section">
+                        <h4>Genome</h4>
+                        <div class="genome-summary">${genomeTraits || '<p class="empty-note">No genome traits.</p>'}</div>
+                    </div>
+                    <div class="editor-section">
+                        <h4>Inventory &amp; Equipment</h4>
+                        <div>${inventoryItems}</div>
+                        <h4 style="margin-top:12px;">Equipped</h4>
+                        <div>${equipment}</div>
+                    </div>
+                    <div class="editor-section">
+                        <h4>Statistics</h4>
+                        <div>${statPills}</div>
+                    </div>
+                    <div class="editor-section">
+                        <h4>Memory &amp; Learning</h4>
+                        <div class="code-block" style="max-height:160px;">${escapeHtml(JSON.stringify(w.memory || {}, null, 2))}</div>
+                    </div>
+                    <div class="editor-section" style="border-color:var(--danger-color);">
+                        <h4>Danger Zone</h4>
+                        <button class="btn btn-danger" onclick="editorDelete('${escapeHtml(w.id)}')">Delete this Warrior</button>
+                    </div>`;
+                document.getElementById('editor-overlay').classList.add('show');
+            } catch (e) { showToast('Could not open editor', 'error'); }
+        }
+
+        async function editorValidateCode() {
+            const code = document.getElementById('editor-code').value;
+            const response = await fetch('/api/studio/validate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code, warrior_id:_editorWarriorId})});
+            const data = await response.json();
+            document.getElementById('editor-code-output').textContent = JSON.stringify(data, null, 2);
+            showToast(data.valid ? 'ΔCaptN program is valid' : (data.error || 'Validation failed'), data.valid ? 'success' : 'error');
+        }
+
+        async function editorInstallCode() {
+            const code = document.getElementById('editor-code').value;
+            const response = await fetch(`/api/warriors/${encodeURIComponent(_editorWarriorId)}/program`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code})});
+            const data = await response.json();
+            document.getElementById('editor-code-output').textContent = JSON.stringify(data, null, 2);
+            showToast(response.ok ? 'Program installed' : (data.error || 'Install failed'), response.ok ? 'success' : 'error');
+        }
+
+        async function editorStoreItem(itemId) {
+            const response = await fetch('/api/vault/store', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_id:_editorWarriorId, item_id:itemId})});
+            const data = await response.json();
+            if (response.ok) { showToast('Item stored in vault', 'success'); openWarriorEditor(_editorWarriorId); loadVault(); }
+            else showToast(data.error || 'Store failed', 'error');
+        }
+
+        async function editorDelete(id) {
+            closeWarriorEditor();
+            await deleteWarrior(id, 'vault');
+        }
+        // ================= Ludus Shop & Economy =================
+        let _shopPending = null;
+        let _shopGold = 0;
+
+        async function loadShop() {
+            try {
+                const warriorId = document.getElementById('shop-buy-warrior')?.value || '';
+                const url = warriorId ? `/api/shop?warrior_id=${encodeURIComponent(warriorId)}` : '/api/shop';
+                const response = await fetch(url);
+                const data = await response.json();
+                _shopGold = data.gold ?? 0;
+                const goldEl = document.getElementById('shop-gold');
+                if (goldEl) goldEl.textContent = _shopGold;
+                document.getElementById('shop-stock').innerHTML = (data.stock || []).map(item => `
+                    <div class="item-row">
+                        <div>
+                            <strong>${escapeHtml(item.name)}</strong>
+                            <span class="badge rarity-${escapeHtml(item.rarity || 'Common')}">${escapeHtml(item.rarity || 'Common')}</span>
+                            <div class="item-meta">Lv ${item.level_requirement} · ${item.damage ? `DMG ${item.damage} ` : ''}${item.defense ? `DEF ${item.defense} ` : ''}${item.magic_power ? `MAG ${item.magic_power} ` : ''}${(item.effect && item.effect.heal) ? `Heal ${item.effect.heal}` : ''}</div>
+                        </div>
+                        <div>
+                            <span class="stat-pill"><b>${item.value}</b>g</span>
+                            <button class="btn" onclick="requestShopPurchase('${escapeHtml(item.catalog_id)}', ${item.value})">Buy</button>
+                        </div>
+                    </div>`).join('') || '<p>No stock.</p>';
+                const sellable = data.sellable || [];
+                document.getElementById('shop-sellable').innerHTML = sellable.length ? sellable.map(it => `
+                    <div class="item-row">
+                        <div><strong>${escapeHtml(it.name)}</strong>
+                            <span class="badge rarity-${escapeHtml(it.rarity || 'Common')}">${escapeHtml(it.rarity || 'Common')}</span>
+                            <div class="item-meta">${escapeHtml(it.category || '')}${it.stack_size > 1 ? ` · x${it.stack_size}` : ''} · worth ${it.value}g</div></div>
+                        <div><span class="stat-pill">+<b>${it.sell_price}</b>g</span>
+                            <button class="btn" onclick="sellShopItem('${escapeHtml(it.item_id)}')">Sell</button></div>
+                    </div>`).join('') : '<p>Select a Warrior to see sellable items.</p>';
+            } catch (e) { showToast('Shop load failed: ' + e, 'error'); }
+        }
+
+        async function loadEconomy() {
+            try {
+                const response = await fetch('/api/economy');
+                const data = await response.json();
+                const goldEl = document.getElementById('shop-gold');
+                if (goldEl) goldEl.textContent = data.gold ?? 0;
+                document.getElementById('shop-ledger-count').textContent = data.snapshot ? data.snapshot.ledger_total : 0;
+                const entries = (data.snapshot && data.snapshot.ledger) || [];
+                document.getElementById('shop-ledger').innerHTML = entries.length ? entries.slice().reverse().map(e => `
+                    <div>${e.kind === 'deposit' ? '+' : '-'}${e.amount}g → ${e.balance}g · ${escapeHtml(e.source)}${e.note ? ` · ${escapeHtml(e.note)}` : ''}</div>`).join('')
+                    : '<p>No transactions yet.</p>';
+            } catch (e) { console.error('economy load failed', e); }
+        }
+
+        function requestShopPurchase(catalogId, cost) {
+            const warriorSel = document.getElementById('shop-buy-warrior');
+            const warriorId = warriorSel ? warriorSel.value : '';
+            if (!warriorId) { showToast('Select a Warrior first', 'error'); return; }
+            _shopPending = { catalogId, cost, warriorId };
+            document.getElementById('shop-confirm-body').innerHTML =
+                `<p>Buy <strong>${escapeHtml(catalogId)}</strong> for <strong>${cost}g</strong>?</p>
+                 <p>Gold: ${_shopGold}g → ${_shopGold - cost}g${cost > _shopGold ? ' <span style="color: var(--danger-color);">(insufficient)</span>' : ''}</p>`;
+            document.getElementById('shop-confirm').style.display = 'block';
+        }
+
+        async function confirmShopPurchase() {
+            if (!_shopPending) return;
+            const { catalogId, warriorId } = _shopPending;
+            const response = await fetch('/api/shop/buy', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_id: warriorId, catalog_id: catalogId, quantity: 1})});
+            const data = await response.json();
+            if (response.ok) {
+                showToast(`Purchased ${data.name} for ${data.cost}g`, 'success');
+                cancelShopPurchase(); loadShop(); loadEconomy(); loadStatus();
+            } else showToast(data.error || 'Purchase failed', 'error');
+        }
+
+        function cancelShopPurchase() {
+            _shopPending = null;
+            document.getElementById('shop-confirm').style.display = 'none';
+        }
+
+        async function sellShopItem(itemId) {
+            const warriorId = document.getElementById('shop-buy-warrior')?.value || '';
+            if (!warriorId) { showToast('Select a Warrior first', 'error'); return; }
+            const response = await fetch('/api/shop/sell', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({warrior_id: warriorId, item_id: itemId})});
+            const data = await response.json();
+            if (response.ok) { showToast(`Sold ${data.name} for ${data.refund}g`, 'success'); loadShop(); loadEconomy(); }
+            else showToast(data.error || 'Sale failed', 'error');
+        }
+
+    </script>
+</body>
+</html>

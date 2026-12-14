@@ -1,0 +1,49 @@
+{
+  "format": "warrior_road_life/squad",
+  "version": 1,
+  "squad": {
+    "name": "IRONSTORM",
+    "leader": "BULWARK",
+    "formation": "wedge",
+    "doctrine": {
+      "team_priority": 95,
+      "combat_priority": 100,
+      "loot_priority": 60,
+      "survival_priority": 95,
+      "extraction_priority": 100,
+      "finish_hostiles": true,
+      "protect_allies_before_loot": true,
+      "verify_defeat_before_secure": true,
+      "never_abandon_member": true,
+      "loot_suspended_during_combat": true,
+      "retreat_on_unacceptable_risk": true
+    },
+    "members": [
+      {
+        "file": "BULWARK.warrior",
+        "role": "Tactical Commander / Frontline Anchor / Living Wall",
+        "order": 1
+      },
+      {
+        "file": "SKYFANG.warrior",
+        "role": "Burst Damage / Opportunistic Assassin (the Lightning)",
+        "order": 2
+      },
+      {
+        "file": "THUNDERMAUL.warrior",
+        "role": "Ranged Heavy Damage / Battlefield Artillery (the Thunder)",
+        "order": 3
+      },
+      {
+        "file": "IRONSHOWER.warrior",
+        "role": "Sustained Damage / Unbreakable Bruiser (the Rain)",
+        "order": 4
+      },
+      {
+        "file": "GALECRUISER.warrior",
+        "role": "Mobile Damage / Interceptor / Flanker (the Wind)",
+        "order": 5
+      }
+    ]
+  }
+}

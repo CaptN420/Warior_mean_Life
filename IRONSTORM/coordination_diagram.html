@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRONSTORM — Squad Coordination</title>
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#121826; --line:#2a3550; --ink:#e8edf7; --muted:#93a0b8;
+    --tank:#f59e0b; --burst:#ef4444; --arcane:#8b5cf6; --bruiser:#22c55e; --flank:#38bdf8;
+    --focus:#fbbf24; --danger:#f43f5e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif;padding:28px}
+  h1{font-size:22px;letter-spacing:.5px;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:26px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+  .card .bar{position:absolute;top:0;left:0;right:0;height:4px}
+  .name{font-weight:700;font-size:16px;margin-bottom:2px}
+  .role{color:var(--muted);font-size:12px;margin-bottom:10px}
+  .stat{display:flex;justify-content:space-between;font-size:12px;margin:3px 0}
+  .stat b{color:var(--ink)}
+  .tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--muted);margin:2px 3px 0 0}
+  .doctrine{margin-top:8px;font-size:11px;color:var(--muted);line-height:1.4}
+  .section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+  .section h2{font-size:15px;margin-bottom:12px;color:var(--focus)}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .step{background:#0e1420;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px}
+  .arrow{color:var(--focus);font-size:16px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  .win{color:var(--bruiser);font-weight:700}
+  .note{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+  <h1>IRONSTORM — Five-Juggernaut Tactical Squad</h1>
+  <div class="sub">Max DPS + Max DEF · engage by default · focus fire on the weakest · protect the wounded · flee only at the last moment</div>
+
+  <div class="grid">
+    <div class="card"><div class="bar" style="background:var(--tank)"></div>
+      <div class="name">BULWARK ★</div><div class="role">Commander / Frontline Anchor</div>
+      <div class="stat"><span>Health</span><b>146</b></div>
+      <div class="stat"><span>Defense</span><b>96</b></div>
+      <div class="stat"><span>Robustness</span><b>96</b></div>
+      <div class="stat"><span>Leadership</span><b>96</b></div>
+      <span class="tag">Tower shield + war-mace</span><span class="tag">Fortress plate</span>
+      <div class="doctrine">Holds the line, names the primary target, protects the wounded. Fights until critical AND enemy adjacent.</div>
+    </div>
+    <div class="card"><div class="bar" style="background:var(--burst)"></div>
+      <div class="name">SKYFANG</div><div class="role">Burst Assassin / Finisher</div>
+      <div class="stat"><span>Strength</span><b>96</b></div>
+      <div class="stat"><span>Agility</span><b>94</b></div>
+      <div class="stat"><span>Speed</span><b>94</b></div>
+      <div class="stat"><span>Opportunism</span><b>96</b></div>
+      <span class="tag">Twin thunder-blades</span><span class="tag">Storm-tempered plate</span>
+      <div class="doctrine">Waits for the weakest enemy, then bursts it down. FINISH_OPPONENT by default.</div>
+    </div>
+    <div class="card"><div class="bar" style="background:var(--arcane)"></div>
+      <div class="name">THUNDERMAUL</div><div class="role">Ranged Arcane Artillery</div>
+      <div class="stat"><span>Affinity</span><b>96</b></div>
+      <div class="stat"><span>Analysis</span><b>94</b></div>
+      <div class="stat"><span>Mana</span><b>144</b></div>
+      <div class="stat"><span>Control</span><b>90</b></div>
+      <span class="tag">Arcane war-hammer</span><span class="tag">Storm sigil</span>
+      <div class="doctrine">Casts at range 3, switches to hammer when closed. Solves the kiting problem for ranged foes.</div>
+    </div>
+    <div class="card"><div class="bar" style="background:var(--bruiser)"></div>
+      <div class="name">IRONSHOWER</div><div class="role">Sustained Bruiser</div>
+      <div class="stat"><span>Health</span><b>144</b></div>
+      <div class="stat"><span>Robustness</span><b>94</b></div>
+      <div class="stat"><span>Defense</span><b>94</b></div>
+      <div class="stat"><span>Strength</span><b>90</b></div>
+      <span class="tag">Greatshield + flail</span><span class="tag">Iron rain plate</span>
+      <div class="doctrine">Relentless pressure, shields the line, backs up anyone in danger.</div>
+    </div>
+    <div class="card"><div class="bar" style="background:var(--flank)"></div>
+      <div class="name">GALECRUISER</div><div class="role">Mobile Flanker / Interceptor</div>
+      <div class="stat"><span>Speed</span><b>96</b></div>
+      <div class="stat"><span>Agility</span><b>94</b></div>
+      <div class="stat"><span>Strength</span><b>90</b></div>
+      <div class="stat"><span>Opportunism</span><b>94</b></div>
+      <span class="tag">Paired storm-axes</span><span class="tag">Wind-tempered leather</span>
+      <div class="doctrine">Intercepts threats to soft allies, flanks distracted foes, opens kill windows.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Shared Tactical Priority (implemented via real Squad / CombatView state)</h2>
+    <div class="flow">
+      <div class="step">1 · PREVENT TEAM WIPE</div><span class="arrow">→</span>
+      <div class="step">2 · SAVE ALLY IN DANGER</div><span class="arrow">→</span>
+      <div class="step">3 · ELIMINATE HIGH-THREAT</div><span class="arrow">→</span>
+      <div class="step">4 · FOCUS SHARED TARGET</div><span class="arrow">→</span>
+      <div class="step">5 · CONTROL POSITIONING</div><span class="arrow">→</span>
+      <div class="step">6 · PURSUE REMAINING</div>
+    </div>
+    <div class="note">
+      <b>Focus fire is real, not decorative:</b> every warrior runs <code>FINISH_OPPONENT</code>,
+      which sets <code>TARGET_ID</code> to the lowest-health living opponent <i>and</i>
+      <code>ACTION="attack"</code>. All five converge on one enemy — the simulation measured up
+      to <b>4 distinct attackers landing blows on the same target</b>. Ally danger flows through
+      <code>Squad.allies_in_danger</code> (35% threshold); support through <code>REQUEST_SUPPORT</code>.
+      No invented communication API.
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Simulation Results (real engine, seed=777, 0 errors / 0 fallbacks)</h2>
+    <table>
+      <tr><th>Scenario</th><th>Squad alive</th><th>Kills</th><th>Focus-fire attackers</th></tr>
+      <tr><td>assault_5_vs_7</td><td>3/5</td><td class="win">5/7</td><td>3</td></tr>
+      <tr><td>wounded_artillery</td><td>4/5</td><td class="win">4/7</td><td>4</td></tr>
+      <tr><td>surrounded_anchor</td><td>4/5</td><td>2/4</td><td>4</td></tr>
+      <tr><td>weakened_finish</td><td>5/5</td><td>2/3</td><td>2</td></tr>
+      <tr><td>ranged_threat</td><td>5/5</td><td class="win">2/2</td><td>3</td></tr>
+      <tr><td>separated_flanker</td><td>5/5</td><td class="win">3/3</td><td>3</td></tr>
+      <tr><td>exhausted_storm</td><td>5/5</td><td class="win">4/4</td><td>4</td></tr>
+      <tr><th>TOTAL</th><th>31/35</th><th class="win">22/30</th><th>—</th></tr>
+    </table>
+    <div class="legend" style="margin-top:12px">
+      <span><span class="dot" style="background:var(--win)"></span>vs GLADIATORS: 17/30 kills, 30/35 alive</span>
+      <span><span class="dot" style="background:var(--tank)"></span>IRONSTORM: 22/30 kills, 31/35 alive, tankiest 146 HP (vs 106)</span>
+    </div>
+    <div class="note">
+      <b>Known engine limits (reported, not faked):</b> melee kiting stalemate (approach/retreat
+      both 1 tile/step → a fleeing sub-25% melee enemy is uncatchable, capping weakened_finish at
+      2/3); no REST/RECOVER op (no stamina regen); magic burns 10 mana before the range check.
+    </div>
+  </div>
+</body>
+</html>

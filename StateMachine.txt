@@ -1,0 +1,94 @@
+CE QUE J'AI APPRIS (12-13 déc. 2026)
+
+1. THINKER / WORKER / TOOL
+- Thinker = penser, calculer, proposer la prochaine action.
+- Worker = exécuter ce que l'état demande.
+- Tool = le moyen de faire la tâche.
+- C'est une séparation nette entre réflexion et action.
+- Un format JSON strict circule entre les trois.
+
+2. MACHINE À ÉTATS
+- Présent = état courant + ce que le système perçoit.
+- Passé = le journal de ce qui s'est passé.
+- Futur = pas stocké. Seul le GOAL persiste.
+  Le thinker refait une prédiction à chaque tick, comme une
+  diseuse de bonne aventure qui relit les cartes.
+  Le futur devient réel seulement par les actions.
+- Le futur ne peut pas être déterminé à 100 %.
+  Le goal peut ne pas être atteint, c'est normal.
+- Le passé définit le présent.
+- Tout s'influence (dépendances causales).
+
+3. LE DELTA
+- Delta = la différence entre l'état AVANT et l'état APRÈS une action.
+  Triplet : (état avant, action, état après).
+- C'est avec le delta que le programme autonome apprend.
+- Si le goal n'est pas atteint, je note quand même "no_effect".
+  Sinon je perds l'apprentissage par erreur.
+- Captain Deltas (l'interpréteur) est le point de passage obligatoire
+  de tout changement d'état. Il valide, compare avant/après, écrit le
+  delta, met à jour le présent. Il est déterministe, sans IA.
+- Il écrit. L'analyse (stats, ML) est ailleurs, en lecture seule.
+
+4. MÉMOIRE
+- Jeu : fenêtre de 5 à 10 ticks en mémoire active (peut être un gène).
+- Middleware : court / moyen / ancien / préhistorique.
+  Plus c'est vieux, moins il y a de détail.
+- RAW : tous les deltas bruts, conservés hors mémoire active.
+  C'est la seule copie complète. On ne le jette jamais.
+- CANONIQUE : version compacte et normalisée. Elle perd des détails,
+  donc elle NE reconstruit PAS le raw.
+- SNAPSHOT : photo de l'état du programme à un moment donné.
+- Pour reconstruire le présent : snapshot + deltas suivants.
+- Chaque cas est indépendant : pas besoin de tout garder en mémoire
+  active, mais on garde tout en raw.
+
+5. LES ERREURS (important)
+- L'humain n'est pas parfait, le système non plus.
+- Une erreur dans un delta SE PROPAGE : snapshot faux, apprentissage
+  biaisé.
+- Le but n'est pas zéro erreur, c'est de les rendre détectables et
+  réparables :
+  * Le raw reste la vérité : on recalcule le canonique depuis lui.
+  * Statut de confiance par delta : verified / unverified / suspect.
+    Un delta suspect n'entre pas dans l'apprentissage.
+  * Invariants : règles toujours vraies (vie <= max, compteur >= 0).
+    Delta qui les viole = rejeté et journalisé.
+  * Snapshots de contrôle : comparer le présent reconstruit avec
+    l'état réel. Si ça diverge, chercher dans cette fenêtre.
+  * Ne pas apprendre d'un seul cas : une leçon doit être confirmée
+    plusieurs fois. Un delta isolé et bizarre = bruit.
+- Nettoyer avant d'entraîner (bruit dans les données).
+
+6. MOTS-CLÉS POUR CHERCHER CE QUI EXISTE
+- Planner/executor, tool use, function calling
+- LangGraph (agents comme graphes d'états)
+- MDP (processus de décision markovien) = mon triplet état/action/état
+- Apprentissage par renforcement
+- Dépendances causales, bruit dans les données
+
+7. PROCHAINES ÉTAPES
+- Montrer ce fichier à ma personne de suivi.
+- Dormir dessus, relire à froid demain.
+- Git : tag "avant-purification", petits commits, dossier reserve/.
+- Faire un registre JSON des tools (nom, rôle, entrée/sortie, statut).
+- Commencer par le prompt du jeu (plus simple à tester), puis le
+  middleware, avec un seul faux tool au début.
+- Tester l'idée "prédiction refaite à chaque tick réduit les erreurs"
+  sur le pack recherche : compter les inventions avec/sans validateur.
+  (À TESTER, pas encore prouvé.)
+
+8. CORRUPTION PERSISTANTE
+- Un état corrompu le reste : chaque delta suivant part d'une base
+  fausse, l'erreur dérive et s'aggrave.
+- Détecter : invariants, snapshots de contrôle, hash de l'état.
+- Réparer : revenir au dernier snapshot vérifié, rejouer depuis le raw
+  en écartant les deltas suspects.
+- Si ni détection ni réparation possible : mode sûr (arrêt ou lecture
+  seule), jamais continuer corrompu.
+- Le vérificateur est un module séparé de Captain Deltas.
+- Raw chaîné par hash : modifier le passé devient détectable.
+
+
+
+inventer des amure prototyper alimenter par du plutonim-666 des exosquelette qui bost les state dautre piece robotique avoir un healt care center ou une warior blesser peut passer du temps pour se soigner a u prix fix selon les dega et etas pense a des chose comme sa des jambe mecanique speed plus plus movment agylity etc les bras robotiser force implant cervicalle permet de repende des point dans ton perso ediitable en tout temps

@@ -1,0 +1,39 @@
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ---- Runtime state (never push saves / discovered genomes) ----
+data/
+TICKS/out/
+*.log
+nohup.out
+
+# ---- Secrets ----
+.env
+.env.*
+*.pem
+
+# ---- Stale nested mirror + backups (outer root is authoritative) ----
+Warrior_Road_Life/
+*_BACKUP_*/
+*.zip
+*.tar.gz
+*.tgz
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ---- Temp ----
+*.tmp
+.rsidd/rounds/

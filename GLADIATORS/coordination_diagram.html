@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLADIATORS — Squad Coordination</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2d3646;
+    --ink:#e6edf3; --muted:#8b949e; --accent:#e3b341; --accent2:#58a6ff;
+    --ok:#3fb950; --warn:#d29922; --bad:#f85149; --magic:#a371f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       line-height:1.5;padding:28px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:.4px}
+  h1 .tag{color:var(--accent)}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+  h2{font-size:15px;margin:26px 0 10px;color:var(--accent2);text-transform:uppercase;letter-spacing:.8px}
+  .wrap{max-width:1080px;margin:0 auto}
+  .grid{display:grid;gap:14px}
+  .cols-2{grid-template-columns:1fr 1fr}
+  @media(max-width:760px){.cols-2{grid-template-columns:1fr}}
+
+  /* Formation */
+  .arena{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .formation{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:center}
+  .slot{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-align:center;position:relative}
+  .slot .nm{font-weight:700;font-size:14px}
+  .slot .rl{color:var(--muted);font-size:11px;margin-top:3px;min-height:30px}
+  .slot .pos{color:var(--muted);font-size:10px;margin-top:6px;font-family:ui-monospace,monospace}
+  .slot.leader{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .slot.leader .nm{color:var(--accent)}
+  .badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;margin-top:6px}
+  .b-tank{background:rgba(227,179,65,.15);color:var(--accent)}
+  .b-dps{background:rgba(248,81,73,.15);color:var(--bad)}
+  .b-sup{background:rgba(63,185,80,.15);color:var(--ok)}
+  .b-range{background:rgba(88,166,255,.15);color:var(--accent2)}
+  .b-flank{background:rgba(163,113,247,.15);color:var(--magic)}
+  .arrow{color:var(--muted);font-size:12px;text-align:center;margin:8px 0}
+
+  /* Role cards */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .card .role{color:var(--accent);font-size:12px;font-weight:600;margin-bottom:8px}
+  .card p{margin:6px 0;font-size:13px;color:var(--ink)}
+  .card .stat{color:var(--muted);font-size:12px}
+  .card ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}
+  .card li{margin:3px 0}
+
+  /* Coordination mechanisms */
+  .mech{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .mech .m{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent2);border-radius:8px;padding:12px 14px}
+  .mech .m h4{margin:0 0 5px;font-size:13.5px}
+  .mech .m p{margin:0;font-size:12.5px;color:var(--muted)}
+  .mech .m code{color:var(--accent);font-family:ui-monospace,monospace;font-size:11.5px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  footer{margin-top:26px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="tag">GLADIATORS</span> — Squad Coordination</h1>
+  <div class="sub">Five ΔCaptN-driven warriors · wedge formation · leader WARLORD · focus-fire &amp; protection doctrine</div>
+
+  <h2>Formation (wedge, tip toward the enemy)</h2>
+  <div class="arena">
+    <div class="formation">
+      <div class="slot">
+        <div class="nm">HUNTER</div><div class="rl">Long-range damage · battlefield control</div>
+        <span class="badge b-range">RANGE</span><div class="pos">(7,10)</div>
+      </div>
+      <div class="slot">
+        <div class="nm">EXECUTIONER</div><div class="rl">Heavy damage · opportunist assassin</div>
+        <span class="badge b-dps">DPS</span><div class="pos">(8,11)</div>
+      </div>
+      <div class="slot leader">
+        <div class="nm">WARLORD ★</div><div class="rl">Tactical commander · frontline tank</div>
+        <span class="badge b-tank">TANK / LEAD</span><div class="pos">(9,12)</div>
+      </div>
+      <div class="slot">
+        <div class="nm">VANGUARD</div><div class="rl">Mobile bruiser · interceptor · flanker</div>
+        <span class="badge b-flank">FLANK</span><div class="pos">(8,13)</div>
+      </div>
+      <div class="slot">
+        <div class="nm">WARDEN</div><div class="rl">Support · combat medic · defensive</div>
+        <span class="badge b-sup">SUPPORT</span><div class="pos">(7,14)</div>
+      </div>
+    </div>
+    <div class="arrow">▲ WARLORD anchors the line and calls targets · HUNTER fires from range · EXECUTIONER &amp; VANGUARD close and exploit · WARDEN mitigates and protects</div>
+  </div>
+
+  <h2>Roles &amp; doctrine</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>WARLORD ★</h3><div class="role">Tactical Commander / Frontline Tank</div>
+      <p class="stat">HP 135 · STA 142.5 · MANA 138 · Heavy shield + mace</p>
+      <ul>
+        <li>Holds the line, prioritizes team survival over glory</li>
+        <li><code>PRIORITIZE_TARGET</code> + <code>SHARE_TARGET</code> to rank &amp; broadcast the target</li>
+        <li>Interrupts threats; <code>BLOCK</code> when hurt and under attack</li>
+        <li><code>EMERGENCY_SURVIVAL</code> only at critical health</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>EXECUTIONER</h3><div class="role">Heavy Damage / Opportunistic Assassin</div>
+      <p class="stat">HP 110 · STA 130 · MANA 122 · Greatsword</p>
+      <ul>
+        <li>Patient until a target is vulnerable, then brutal</li>
+        <li><code>FINISH_OPPONENT</code> on the weakest enemy</li>
+        <li><code>EXECUTE_COMBO</code> to burst; never chases into a trap</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>WARDEN</h3><div class="role">Support / Combat Medic / Defensive</div>
+      <p class="stat">HP 122 · STA 136 · MANA 140 · Mace + sacred focus</p>
+      <ul>
+        <li>Protects endangered allies (<code>PROTECT_ALLY</code>, <code>BLOCK</code>)</li>
+        <li>Support magic at range; never wastes power on a safe ally</li>
+        <li>Survival-oriented; aggression only when necessary</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>HUNTER</h3><div class="role">Long-Range Damage / Battlefield Control</div>
+      <p class="stat">HP 106 · STA 128 · MANA 142 · Longbow + arcane bolts</p>
+      <ul>
+        <li>Controls the range; removes high threats from distance</li>
+        <li>Magic at range, retreats from melee; never brawls</li>
+        <li>Shares threats; supports the squad's focus fire</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>VANGUARD</h3><div class="role">Mobile Bruiser / Interceptor / Flanker</div>
+      <p class="stat">HP 126 · STA 138 · MANA 124 · Twin axes</p>
+      <ul>
+        <li>Intercepts attacks, flanks, creates openings</li>
+        <li><code>INTERCEPT_ATTACK</code> / <code>ASSIST_ALLY</code> to rescue</li>
+        <li>Never breaks formation; adaptive and protective</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Shared doctrine</h3><div class="role">Squad-level rules</div>
+      <ul>
+        <li>Engage by default; retreat only on unacceptable risk</li>
+        <li>Focus fire on a shared target (measurable convergence)</li>
+        <li>Protect allies before loot; loot subordinate to combat</li>
+        <li>Verify defeat before securing; never abandon a member</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Coordination mechanisms</h2>
+  <div class="mech">
+    <div class="m"><h4>Target sharing → focus fire</h4>
+      <p><code>SHARE_TARGET</code> broadcasts each warrior's <code>TARGET_ID</code>; the simulation resolves blows against the selected target, so multiple warriors converge on one enemy.</p></div>
+    <div class="m"><h4>Threat alignment</h4>
+      <p><code>EVALUATE_THREAT_LEVEL</code> + <code>SHARE_THREAT</code> keep the squad focused on the most dangerous opponent.</p></div>
+    <div class="m"><h4>Finish opportunities</h4>
+      <p><code>FINISH_OPPONENT</code> strikes the weakest living enemy; <code>OPPONENT_VULNERABLE</code> gates it so the squad bursts exposed targets.</p></div>
+    <div class="m"><h4>Protection &amp; rescue</h4>
+      <p><code>ALLY_IN_DANGER</code> triggers rescue: WARLORD interrupts, VANGUARD intercepts, WARDEN mitigates, support is requested.</p></div>
+    <div class="m"><h4>Support calls</h4>
+      <p><code>REQUEST_SUPPORT</code> is raised when outnumbered or an ally is endangered; the Squad layer records every request.</p></div>
+    <div class="m"><h4>Retreat discipline</h4>
+      <p>Individuals disengage at <code>HEALTH_CRITICAL</code> rather than feed deaths; the squad avoids suicidal commitment.</p></div>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:var(--accent)"></span> Tank / leader</span>
+    <span><span class="dot" style="background:var(--bad)"></span> Damage</span>
+    <span><span class="dot" style="background:var(--ok)"></span> Support</span>
+    <span><span class="dot" style="background:var(--accent2)"></span> Range</span>
+    <span><span class="dot" style="background:var(--magic)"></span> Flank</span>
+  </div>
+
+  <footer>
+    Built by <code>GLADIATORS/build_squad.py</code> through the real raid-warrior pipeline; programs validated by the
+    real ΔCaptN interpreter (0 errors / 0 warnings); proven by <code>GLADIATORS/run_squad_sim.py</code> across 7 scenarios
+    with 0 runtime errors and 0 neural fallbacks. See <code>SQUAD_REPORT.md</code> for full results.
+  </footer>
+</div>
+</body>
+</html>

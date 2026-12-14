@@ -1,0 +1,493 @@
+{
+  "generated_by": "IRONSTORM/run_squad_sim.py",
+  "results": [
+    {
+      "steps_run": 150,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "BULWARK": {
+            "alive": true,
+            "health_percent": 57.2,
+            "stamina": 148.0,
+            "mana": 2.0
+          },
+          "SKYFANG": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 8.0
+          },
+          "THUNDERMAUL": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 142.0,
+            "mana": 94.0
+          },
+          "IRONSHOWER": {
+            "alive": true,
+            "health_percent": 42.0,
+            "stamina": 147.0,
+            "mana": 4.0
+          },
+          "GALECRUISER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 0.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 6,
+        "total": 7,
+        "names": [
+          "RAIDER_1",
+          "RAIDER_2",
+          "RAIDER_3",
+          "RAIDER_4",
+          "RAIDER_5",
+          "RAIDER_7"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "8ab21bdb-8763-4a73-8b49-86bc3115ec35",
+        "top_target_name": "RAIDER_1",
+        "blows_on_top_target": 10,
+        "distinct_attackers_on_top_target": 3,
+        "shared_target_count": 7
+      },
+      "resources": {
+        "exhausted_engine_events": 0,
+        "magic_casts": 57,
+        "support_requests": 49,
+        "hold_actions": 0
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "assault_5_vs_7",
+      "notes": "5 gladiators vs 7 raiders, all at full health"
+    },
+    {
+      "steps_run": 150,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "BULWARK": {
+            "alive": true,
+            "health_percent": 10.9,
+            "stamina": 143.0,
+            "mana": 2.0
+          },
+          "SKYFANG": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 8.0
+          },
+          "THUNDERMAUL": {
+            "alive": true,
+            "health_percent": 25.0,
+            "stamina": 142.0,
+            "mana": 144.0
+          },
+          "IRONSHOWER": {
+            "alive": true,
+            "health_percent": 47.2,
+            "stamina": 147.0,
+            "mana": 4.0
+          },
+          "GALECRUISER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 0.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 4,
+        "total": 7,
+        "names": [
+          "RAIDER_2",
+          "RAIDER_4",
+          "RAIDER_5",
+          "RAIDER_7"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "b42e579f-e40a-4e25-b832-3b3bea2f0ded",
+        "top_target_name": null,
+        "blows_on_top_target": 11,
+        "distinct_attackers_on_top_target": 5,
+        "shared_target_count": 7
+      },
+      "resources": {
+        "exhausted_engine_events": 0,
+        "magic_casts": 52,
+        "support_requests": 248,
+        "hold_actions": 0
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "wounded_artillery",
+      "notes": "THUNDERMAUL starts at 25% health; squad must protect and rescue"
+    },
+    {
+      "steps_run": 12,
+      "squad_survival": {
+        "alive": 4,
+        "total": 5,
+        "members": {
+          "BULWARK": {
+            "alive": false,
+            "health_percent": 0.0,
+            "stamina": 148.0,
+            "mana": 102.0
+          },
+          "SKYFANG": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 58.0
+          },
+          "THUNDERMAUL": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 142.0,
+            "mana": 114.0
+          },
+          "IRONSHOWER": {
+            "alive": true,
+            "health_percent": 72.4,
+            "stamina": 147.0,
+            "mana": 24.0
+          },
+          "GALECRUISER": {
+            "alive": true,
+            "health_percent": 93.0,
+            "stamina": 141.0,
+            "mana": 60.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 4,
+        "total": 4,
+        "names": [
+          "AMBUSHER_1",
+          "AMBUSHER_2",
+          "AMBUSHER_3",
+          "AMBUSHER_4"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "b42e579f-e40a-4e25-b832-3b3bea2f0ded",
+        "top_target_name": null,
+        "blows_on_top_target": 14,
+        "distinct_attackers_on_top_target": 4,
+        "shared_target_count": 4
+      },
+      "resources": {
+        "exhausted_engine_events": 0,
+        "magic_casts": 32,
+        "support_requests": 0,
+        "hold_actions": 1
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "surrounded_anchor",
+      "notes": "BULWARK starts adjacent to 4 ambushers; squad must relieve him"
+    },
+    {
+      "steps_run": 7,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "BULWARK": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 148.0,
+            "mana": 82.0
+          },
+          "SKYFANG": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 98.0
+          },
+          "THUNDERMAUL": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 142.0,
+            "mana": 134.0
+          },
+          "IRONSHOWER": {
+            "alive": true,
+            "health_percent": 86.3,
+            "stamina": 147.0,
+            "mana": 84.0
+          },
+          "GALECRUISER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 100.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 3,
+        "total": 3,
+        "names": [
+          "WEAKENED",
+          "RAIDER_A",
+          "RAIDER_B"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "ab89ba1a-734a-47b9-82e3-2678f713b556",
+        "top_target_name": "RAIDER_B",
+        "blows_on_top_target": 8,
+        "distinct_attackers_on_top_target": 4,
+        "shared_target_count": 3
+      },
+      "resources": {
+        "exhausted_engine_events": 0,
+        "magic_casts": 18,
+        "support_requests": 0,
+        "hold_actions": 0
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "weakened_finish",
+      "notes": "One raider at 15% health must be finished by the squad"
+    },
+    {
+      "steps_run": 19,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "BULWARK": {
+            "alive": true,
+            "health_percent": 38.9,
+            "stamina": 148.0,
+            "mana": 62.0
+          },
+          "SKYFANG": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 108.0
+          },
+          "THUNDERMAUL": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 142.0,
+            "mana": 144.0
+          },
+          "IRONSHOWER": {
+            "alive": true,
+            "health_percent": 78.7,
+            "stamina": 147.0,
+            "mana": 84.0
+          },
+          "GALECRUISER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 130.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 2,
+        "total": 2,
+        "names": [
+          "ARCHON",
+          "RAIDER_ESCORT"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "9b424f2b-d124-4ffa-83ee-27b90ef34538",
+        "top_target_name": "RAIDER_ESCORT",
+        "blows_on_top_target": 8,
+        "distinct_attackers_on_top_target": 3,
+        "shared_target_count": 2
+      },
+      "resources": {
+        "exhausted_engine_events": 0,
+        "magic_casts": 20,
+        "support_requests": 0,
+        "hold_actions": 3
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "ranged_threat",
+      "notes": "Ranged arcane enemy kites at distance 2-3; THUNDERMAUL must control the range"
+    },
+    {
+      "steps_run": 7,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "BULWARK": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 148.0,
+            "mana": 72.0
+          },
+          "SKYFANG": {
+            "alive": true,
+            "health_percent": 74.4,
+            "stamina": 141.0,
+            "mana": 78.0
+          },
+          "THUNDERMAUL": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 142.0,
+            "mana": 94.0
+          },
+          "IRONSHOWER": {
+            "alive": true,
+            "health_percent": 93.3,
+            "stamina": 147.0,
+            "mana": 84.0
+          },
+          "GALECRUISER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 130.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 3,
+        "total": 3,
+        "names": [
+          "RAIDER_1",
+          "RAIDER_2",
+          "RAIDER_3"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "1b186da9-8be3-4c89-a09c-48ffc0d4c1dd",
+        "top_target_name": "RAIDER_3",
+        "blows_on_top_target": 8,
+        "distinct_attackers_on_top_target": 4,
+        "shared_target_count": 3
+      },
+      "resources": {
+        "exhausted_engine_events": 0,
+        "magic_casts": 22,
+        "support_requests": 0,
+        "hold_actions": 4
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "separated_flanker",
+      "notes": "GALECRUISER starts 10 tiles from the squad while 3 raiders engage"
+    },
+    {
+      "steps_run": 11,
+      "squad_survival": {
+        "alive": 5,
+        "total": 5,
+        "members": {
+          "BULWARK": {
+            "alive": true,
+            "health_percent": 78.9,
+            "stamina": 8.0,
+            "mana": 52.0
+          },
+          "SKYFANG": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 8.0,
+            "mana": 58.0
+          },
+          "THUNDERMAUL": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 142.0,
+            "mana": 104.0
+          },
+          "IRONSHOWER": {
+            "alive": true,
+            "health_percent": 69.5,
+            "stamina": 6.0,
+            "mana": 54.0
+          },
+          "GALECRUISER": {
+            "alive": true,
+            "health_percent": 100.0,
+            "stamina": 141.0,
+            "mana": 90.0
+          }
+        }
+      },
+      "enemy_elimination": {
+        "eliminated": 4,
+        "total": 4,
+        "names": [
+          "RAIDER_1",
+          "RAIDER_2",
+          "RAIDER_3",
+          "RAIDER_4"
+        ]
+      },
+      "focus_fire": {
+        "top_target_id": "9c83576f-ea6f-47b8-8932-039699ac22b5",
+        "top_target_name": "RAIDER_1",
+        "blows_on_top_target": 8,
+        "distinct_attackers_on_top_target": 4,
+        "shared_target_count": 4
+      },
+      "resources": {
+        "exhausted_engine_events": 0,
+        "magic_casts": 32,
+        "support_requests": 0,
+        "hold_actions": 4
+      },
+      "invalid_decisions": {
+        "runtime_errors": 0,
+        "neural_fallbacks": 0
+      },
+      "runtime_error_details": [],
+      "fallback_details": [],
+      "scenario": "exhausted_storm",
+      "notes": "BULWARK/SKYFANG/IRONSHOWER start exhausted (stamina 6-8) vs 4 raiders"
+    }
+  ]
+}
