@@ -1,27 +1,21 @@
 # Warrior Road Life
 
 ```
-  ╔═══════════════════════════════════════════════════╗
-  ║              WARRIOR  ROAD  LIFE                  ║
-  ║          local-first gladiator combat sim         ║
-  ╚═══════════════════════════════════════════════════╝
+🧬  WARRIOR ROAD LIFE — genome.road.life
 
-                          /\
-                         /  \
-                        /    \
-                       /      \
-                      /        \
-                     /          \
-                    /____________\
-                ____|____________|____
-                         |  |
-                         |  |
-                        _|  |_
-                       |______|
+     ╲        ╱
+      ╲      ╱
+   ────╲    ╱────
+        ╲  ╱
+         ╲╱          while (gladiator.alive):
+         ╱╲              genome.mutate()
+        ╱  ╲             instincts.fight()
+   ────╱    ╲────        trait.evolve()
+      ╱      ╲        → return survivor
+     ╱        ╲
 
-        Enter the arena. Forge a genome. Write a ΔCaptN
-        program. Fight, evolve and survive as a gladiator
-        in a persistent 2D world.
+  Enter the arena. Forge a genome. Write a ΔCaptN program.
+  Fight, evolve and survive as a gladiator in a persistent 2D world.
 ```
 
 ## Quick start
