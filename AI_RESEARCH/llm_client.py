@@ -18,6 +18,7 @@ import json
 import os
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 # Provider presets: base URL + default model. The model can always be overridden.
@@ -40,6 +41,45 @@ ENV_BASE_URL = "GENOME_DISCOVERY_LLM_BASE_URL"
 ENV_MODEL = "GENOME_DISCOVERY_LLM_MODEL"
 ENV_API_KEY = "GENOME_DISCOVERY_LLM_API_KEY"
 ENV_TIMEOUT = "GENOME_DISCOVERY_LLM_TIMEOUT"
+
+# Fallback for the API key: LM Studio servers that require a Bearer token expose
+# the same key under the generic ``LM_API_KEY`` name (Hermes convention).
+ENV_API_KEY_FALLBACK = "LM_API_KEY"
+
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def load_project_env(path: Optional[str] = None) -> Dict[str, str]:
+    """Load a ``.env`` file (stdlib only — no python-dotenv dependency).
+
+    Reads ``KEY=*** lines from the project-root ``.env`` (or an explicit path)
+    and puts them into ``os.environ`` WITHOUT overriding variables that are
+    already set — real environment variables always win. Returns the keys that
+    were loaded. The project ``.env`` is gitignored, so secrets stay local.
+    """
+    env_path = Path(path) if path else Path(_PROJECT_ROOT) / ".env"
+    loaded: Dict[str, str] = {}
+    if not env_path.exists():
+        return loaded
+    try:
+        text = env_path.read_text(encoding="utf-8")
+    except OSError:
+        return loaded
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        if not key:
+            continue
+        if key not in os.environ:
+            os.environ[key] = value
+        loaded[key] = value
+    return loaded
 
 
 class LLMError(RuntimeError):
@@ -104,11 +144,15 @@ class LLMClient:
 def resolve_llm_from_env() -> LLMClient:
     """Build an ``LLMClient`` from environment variables.
 
-    ``GENOME_DISCOVERY_LLM_PROVIDER`` selects the preset (lmstudio|openrouter|none).
-    Base URL, model and API key override the preset when set. Returns an
+    The project-root ``.env`` (gitignored) is loaded first without overriding
+    real environment variables. ``GENOME_DISCOVERY_LLM_PROVIDER`` selects the
+    preset (lmstudio|openrouter|none). Base URL, model and API key override the
+    preset when set; the API key falls back to ``LM_API_KEY`` (the generic name
+    used by LM Studio servers that require a Bearer token). Returns an
     unconfigured client (provider="none") when the provider is unset/none; the
     sandbox then raises ``LLMUnavailable`` unless deterministic is opted in.
     """
+    load_project_env()
     provider = os.environ.get(ENV_PROVIDER, "").strip().lower()
     if not provider:
         # Default to LM Studio only if it looks reachable is NOT checked here;
@@ -118,7 +162,8 @@ def resolve_llm_from_env() -> LLMClient:
         return LLMClient(provider="none")
     base_url = os.environ.get(ENV_BASE_URL, "").strip() or None
     model = os.environ.get(ENV_MODEL, "").strip() or None
-    api_key = os.environ.get(ENV_API_KEY, "").strip() or None
+    api_key = (os.environ.get(ENV_API_KEY, "").strip()
+               or os.environ.get(ENV_API_KEY_FALLBACK, "").strip() or None)
     try:
         timeout = float(os.environ.get(ENV_TIMEOUT, "30"))
     except ValueError:

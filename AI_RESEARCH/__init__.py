@@ -10,11 +10,12 @@ User-facing name: **Genome Discovery**. The internal package is `AI_RESEARCH`.
 """
 from __future__ import annotations
 
-from .llm_client import LLMClient, LLMError, resolve_llm_from_env, PROVIDERS
+from .llm_client import (LLMClient, LLMError, resolve_llm_from_env, PROVIDERS,
+                         load_project_env)
 from .sandbox import (GenomeDiscoverySandbox, DiscoveredGenome, SandboxError,
                       LLMUnavailable)
 
 __all__ = [
-    "LLMClient", "LLMError", "resolve_llm_from_env", "PROVIDERS",
+    "LLMClient", "LLMError", "resolve_llm_from_env", "PROVIDERS", "load_project_env",
     "GenomeDiscoverySandbox", "DiscoveredGenome", "SandboxError", "LLMUnavailable",
 ]

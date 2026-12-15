@@ -220,6 +220,7 @@ class GenomeDiscoverySandbox:
 
     def _prompt(self, brief: str) -> List[Dict[str, str]]:
         trait_list = ", ".join(raid_trait_names())
+        example = EXAMPLES["guardian"]
         system = (
             "You are a warrior-genome researcher for a deterministic 2D combat simulation. "
             "Propose warrior genomes as STRICT JSON. Never include prose, only the JSON object."
@@ -234,8 +235,14 @@ class GenomeDiscoverySandbox:
             "}\n"
             f"Valid trait names: {trait_list}.\n"
             "Trait values are on a 0-100 scale.\n"
-            "The behavior_program must be valid ΔCaptN: start with 'START:', use RUN/IF/ELSE/END/JUMP, "
-            "and end each branch with an action op (ATTACK/APPROACH/MAGIC/RETREAT).\n"
+            "The behavior_program must be VALID ΔCaptN. Strict syntax rules:\n"
+            "- One instruction per line. NEVER use semicolons to join instructions.\n"
+            "- Sections are labels on their own line ending with ':' (e.g. 'PERCEPTION:', 'STRATEGY:').\n"
+            "- Instructions are 'RUN <OP>', 'IF <condition> THEN', 'ELSE', 'END', 'JUMP <LABEL>', 'SET <var> = <value>'.\n"
+            "- Every branch must end with an action op (ATTACK/APPROACH/MAGIC/RETREAT/BLOCK/DODGE).\n"
+            "- Variables in conditions: health_percent, enemy_distance, enemy_health, stamina, mana, under_attack.\n"
+            "Here is a complete VALID example program (copy this structure exactly):\n"
+            "```\n" + example + "\n```\n"
             + (f"Research brief: {brief}\n" if brief else "")
         )
         return [{"role": "system", "content": system}, {"role": "user", "content": user}]
