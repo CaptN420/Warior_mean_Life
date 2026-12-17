@@ -1352,6 +1352,102 @@ def genome_discovery_import_to_ludus():
                     "warrior_id": warrior.id, "slot": slot, "provenance": warrior.provenance})
 
 
+# --- AI Arena: isolated combat-testing arena for the AI mode -----------------
+# Lets you test combatants against bots or against each other while developing AI
+# behavior. Fully isolated from the live game: its own Simulation per match, its
+# own storage file, and it never touches world.json / the Ludus roster / the Vault.
+_ai_arena_instance = None
+
+
+def _ai_arena():
+    """Lazily create the isolated AI arena (import kept lazy so the AI research
+    module stays optional and isolated from the core app import graph)."""
+    global _ai_arena_instance
+    if _ai_arena_instance is None:
+        from AI_RESEARCH import AIArena
+        _ai_arena_instance = AIArena()
+    return _ai_arena_instance
+
+
+def _discovered_combatants() -> list:
+    """Surface VALID discovered genomes as fieldable custom combatants so they can
+    be tested in the arena. Invalid ones are skipped (they would fail to build)."""
+    try:
+        sandbox = _genome_discovery_sandbox()
+    except Exception:
+        return []
+    out = []
+    for record in sandbox.discovered:
+        if not record.genome_valid or not record.program_valid:
+            continue
+        out.append({
+            "kind": "custom", "name": record.name, "traits": record.trait_spec,
+            "behavior_program": record.behavior_program, "source": "discovered",
+            "genome_id": record.genome_id, "archetype": record.archetype,
+        })
+    return out
+
+
+@app.get("/ai-arena")
+def ai_arena_page():
+    """The second-window AI arena page (opened from the main UI via window.open)."""
+    return render_template("ai_arena.html")
+
+
+@app.get("/api/ai-arena/status")
+def ai_arena_status():
+    arena = _ai_arena()
+    return jsonify({
+        "status": arena.status(),
+        "bots": arena.bot_catalog(),
+        "discovered": _discovered_combatants(),
+    })
+
+
+@app.get("/api/ai-arena/matches")
+def ai_arena_matches():
+    limit = request.args.get("limit", 50, type=int)
+    return jsonify({"matches": _ai_arena().list_matches(limit=limit)})
+
+
+@app.post("/api/ai-arena/match")
+def ai_arena_match():
+    """Fight combatant A vs combatant B (bots or custom combatants)."""
+    from AI_RESEARCH import ArenaError
+    body = request.get_json(silent=True) or {}
+    spec_a = body.get("a") or {}
+    spec_b = body.get("b") or {}
+    if not spec_a or not spec_b:
+        return jsonify({"error": "Provide combatant 'a' and 'b'"}), 400
+    try:
+        result = _ai_arena().run_match(
+            spec_a, spec_b, seed=body.get("seed"), step_cap=body.get("step_cap"),
+            include_ascii=bool(body.get("include_ascii", False)))
+    except ArenaError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:  # defensive: never 500 on a bad match request
+        return jsonify({"error": f"Match failed: {exc}"}), 400
+    return jsonify(result)
+
+
+@app.post("/api/ai-arena/round-robin")
+def ai_arena_round_robin():
+    """Round-robin tournament: every combatant fights every other once."""
+    from AI_RESEARCH import ArenaError
+    body = request.get_json(silent=True) or {}
+    combatants = body.get("combatants") or []
+    if not isinstance(combatants, list) or len(combatants) < 2:
+        return jsonify({"error": "Provide at least 2 combatants"}), 400
+    try:
+        result = _ai_arena().run_round_robin(
+            combatants, seed=body.get("seed"), step_cap=body.get("step_cap"))
+    except ArenaError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:
+        return jsonify({"error": f"Tournament failed: {exc}"}), 400
+    return jsonify(result)
+
+
 @app.errorhandler(413)
 def request_too_large(_error): return jsonify({"error": "Upload exceeds 50 MB"}), 413
 

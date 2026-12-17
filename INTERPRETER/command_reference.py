@@ -113,6 +113,103 @@ COMMANDS.update({
     "JUMP": {"syntax": "JUMP SECTION_NAME", "description": "Resume at a section on the next simulation tick.", "category": "control_flow"},
 })
 
+# --- Behavioral Language 2.0: function & behavioral instructions --------------
+# These are first-class ΔCaptN instructions handled by the interpreter dispatch,
+# but they are NOT RUN-able operations, so they are deliberately kept OUT of
+# COMMANDS (which mirrors the live operation registry + structural keywords).
+# They are documented here as the public behavioral-language specification.
+BEHAVIORAL_SYNTAX = {
+    "FUNCTION DECLARATION": {
+        "syntax": "SET function_name:  (indented body)",
+        "description": "Declare a named, reusable function. The body may contain actions, conditions and calls to other functions.",
+        "category": "functions",
+    },
+    "RUN FUNCTION": {
+        "syntax": "RUN function_name",
+        "description": "Call a declared function and return to the caller when it completes. A bounded call stack prevents uncontrolled recursion.",
+        "category": "functions",
+    },
+    "GO TO": {
+        "syntax": "GO TO function_name",
+        "description": "Transfer execution to a function; does NOT automatically return to the previous function.",
+        "category": "control_flow",
+    },
+    "JUMP TO": {
+        "syntax": "JUMP TO function_name",
+        "description": "Unconditional control-flow transfer to a function; resets the call stack to avoid stack corruption.",
+        "category": "control_flow",
+    },
+    "DO": {
+        "syntax": "DO action",
+        "description": "Perform an available game action (e.g. DO ATTACK, DO BLOCK). Unknown actions raise an error.",
+        "category": "behavior",
+    },
+    "MAKE": {
+        "syntax": "MAKE target",
+        "description": "Create a named behavioral construct (strategy). MAKE DATA FROM <subject> belongs to the knowledge system and builds a structured record instead.",
+        "category": "behavior",
+    },
+    "TAKE": {
+        "syntax": "TAKE value",
+        "description": "Acquire or retrieve an available resource or value; distinguishes resource acquisition from reading variables.",
+        "category": "behavior",
+    },
+    "ELSE IF": {
+        "syntax": "ELSE IF condition",
+        "description": "Additional conditional branch of an IF block; only the first true branch runs.",
+        "category": "control_flow",
+    },
+    # --- Behavioral Language 2.0 (Phase 7): structured data & knowledge system ---
+    # These are first-class interpreter instructions handled by the dispatch, but
+    # they are NOT RUN-able operations, so they stay OUT of COMMANDS (which mirrors
+    # the live operation registry). Documented here as the public specification.
+    "OBSERVE BLOCK": {
+        "syntax": "OBSERVE subject:  (indented CHECK lines)   |   OBSERVE subject LOOP:",
+        "description": "Collect structured observations of a subject into a bundle. The LOOP variant repeats collection up to a bounded number of times so repeated findings can raise confidence. An observation is a learning event, never automatically stored knowledge.",
+        "category": "knowledge",
+    },
+    "MAKE DATA": {
+        "syntax": "MAKE DATA FROM subject",
+        "description": "Build a DataRecord from the subject's observation bundle. Requires a prior OBSERVE block for that subject; confidence rises with repeated confirmation.",
+        "category": "knowledge",
+    },
+    "STORE": {
+        "syntax": "STORE TEMP|PERMANENT|GENE name",
+        "description": "Commit the pending record to a knowledge layer. TEMP is transient and scoped; PERMANENT persists on the Warrior; GENE requires explicit validation plus a confidence threshold before it is written to the genome (checksum re-sealed).",
+        "category": "knowledge",
+    },
+    "USE DATA": {
+        "syntax": "USE DATA name",
+        "description": "Load a stored record into variables so its fields can be read by later conditions.",
+        "category": "knowledge",
+    },
+    "CHECK DATA": {
+        "syntax": "CHECK DATA name[.field]",
+        "description": "Test a record's existence or a field's truthiness; stores CHECK_RESULT and DATA_CHECK_VALUE.",
+        "category": "knowledge",
+    },
+    "UPDATE DATA": {
+        "syntax": "UPDATE DATA name [field=value ...]",
+        "description": "Update a record's fields; each update re-confirms it and raises confidence (bounded at 1.0).",
+        "category": "knowledge",
+    },
+    "FORGET DATA": {
+        "syntax": "FORGET DATA name [layer]",
+        "description": "Remove a record from memory, optionally scoped to a single layer.",
+        "category": "knowledge",
+    },
+    "COMPARE DATA": {
+        "syntax": "COMPARE DATA a b",
+        "description": "Compare two records (or a record and a literal); stores DATA_COMPARE_RESULT and DATA_COMPARE_EQUAL.",
+        "category": "knowledge",
+    },
+    "VALIDATE DATA": {
+        "syntax": "VALIDATE DATA name",
+        "description": "Mark a record validated — the prerequisite for a controlled knowledge-to-genome (GENE) conversion.",
+        "category": "knowledge",
+    },
+}
+
 # Condition aliases the interpreter actually evaluates (booleans). These are the
 # names usable directly in IF conditions, plus the comparison operators.
 CONDITION_ALIASES = {

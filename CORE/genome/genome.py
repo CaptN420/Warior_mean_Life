@@ -77,6 +77,11 @@ class Genome:
     # Lineage-inherited spell heritage (spellbooks, genome curses). Additive:
     # legacy saves load with an empty list and re-seal their checksum.
     heritable_spells: List[Dict[str, Any]] = field(default_factory=list)
+    # Phase 7: validated genetic knowledge. Distinct from acquired memory
+    # (Warrior.permanent_knowledge). Only explicitly validated records are
+    # integrated here; inheritance follows genome mutation/evolution rules.
+    # Legacy saves load with an empty list and re-seal their checksum.
+    genetic_knowledge: List[Dict[str, Any]] = field(default_factory=list)
 
     def __post_init__(self):
         if not self.traits:
@@ -103,6 +108,7 @@ class Genome:
             "preferences": self.preferences, "original_genome": self.original_genome,
             "evolution_history": self.evolution_history,
             "heritable_spells": self.heritable_spells,
+            "genetic_knowledge": self.genetic_knowledge,
         }
         data = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
         self.checksum = hashlib.sha256(data.encode()).hexdigest()
@@ -164,7 +170,8 @@ class Genome:
             "checksum": self.checksum,
             "neural_network": self.neural_network.to_dict() if self.neural_network else {},
             "evolution_history": self.evolution_history,
-            "heritable_spells": self.heritable_spells
+            "heritable_spells": self.heritable_spells,
+            "genetic_knowledge": self.genetic_knowledge
         }
 
     @classmethod
@@ -190,7 +197,8 @@ class Genome:
             checksum=data.get("checksum", ""),
             neural_network=NeuralNetwork.from_dict(data.get("neural_network", {})),
             evolution_history=data.get("evolution_history", []),
-            heritable_spells=data.get("heritable_spells", []) or []
+            heritable_spells=data.get("heritable_spells", []) or [],
+            genetic_knowledge=data.get("genetic_knowledge", []) or []
         )
         # Older project exports did not include evolution_history or the expanded
         # checksum payload. Re-seal those legacy records after structural parsing.
@@ -200,6 +208,10 @@ class Genome:
         # Legacy saves predate heritable_spells: their checksum was computed
         # without it. Re-seal so validate() passes on load (migration, no data loss).
         if "heritable_spells" not in data and not genome.validate():
+            genome.checksum = ""
+            genome._update_checksum()
+        # Legacy saves predate genetic_knowledge (Phase 7): re-seal likewise.
+        if "genetic_knowledge" not in data and not genome.validate():
             genome.checksum = ""
             genome._update_checksum()
         return genome
@@ -240,7 +252,8 @@ class Genome:
             preferences=copy.deepcopy(self.preferences),
             original_genome=copy.deepcopy(self.original_genome),
             neural_network=new_nn,
-            heritable_spells=copy.deepcopy(self.heritable_spells)
+            heritable_spells=copy.deepcopy(self.heritable_spells),
+            genetic_knowledge=copy.deepcopy(self.genetic_knowledge)
         )
         new_genome.evolution_history = list(self.evolution_history) + [{
             "event": "mutation", "from_version": self.version, "from_checksum": self.checksum,

@@ -43,6 +43,11 @@ class Warrior:
     # each value: {"spell_id", "opcode", "expires_step", "params"}. Legacy saves
     # default to empty, so old worlds load unchanged.
     spell_effects: Dict[str, Any] = field(default_factory=dict)
+    # Phase 7: persistent knowledge store (TEMP/PERMANENT/GENE data system).
+    # Keyed by data name; each value is a structured record dict. Survives
+    # combat and program restarts. Legacy saves default to empty, so old
+    # worlds load unchanged.
+    permanent_knowledge: Dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self):
         endurance = self.genome.get_trait("endurance")
@@ -269,6 +274,7 @@ class Warrior:
             "active_spell": self.active_spell, "lab_id": self.lab_id,
             "requires_containment": self.requires_containment,
             "spell_effects": self.spell_effects,
+            "permanent_knowledge": self.permanent_knowledge,
         }
 
     @classmethod
@@ -290,7 +296,8 @@ class Warrior:
                    active_spell=data.get("active_spell"),
                    lab_id=data.get("lab_id"),
                    requires_containment=bool(data.get("requires_containment", False)),
-                   spell_effects=data.get("spell_effects", {}) or {})
+                   spell_effects=data.get("spell_effects", {}) or {},
+                   permanent_knowledge=data.get("permanent_knowledge", {}) or {})
 
     def __repr__(self):
         return f"Warrior({self.identity.name}, HP: {self.health:.1f}/{self.max_health:.1f}, Pos: {self.position})"

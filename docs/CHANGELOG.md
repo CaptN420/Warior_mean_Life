@@ -4,6 +4,49 @@ Date: 2026-12-12. Changes are **additive and modular**; no existing working syst
 
 ---
 
+## Phase 7 — Knowledge system (2026-12-17)
+
+Additive and modular. No existing system was removed or replaced; the save format
+is unchanged (knowledge rides on the existing `Warrior.permanent_knowledge` and
+`Genome.genetic_knowledge` fields).
+
+**Added**
+
+- `CORE/knowledge/knowledge.py` + `CORE/knowledge/__init__.py` — `DataRecord`
+  schema and `KnowledgeStore` with three layers: TEMP (transient, TTL + capacity),
+  PERMANENT (persists on the warrior), GENE (validated inheritable knowledge).
+- ΔCaptN data instructions wired into `INTERPRETER/dcaptn.py`: `OBSERVE subject:` /
+  `OBSERVE subject LOOP:`, `MAKE DATA FROM subject`, `STORE TEMP|PERMANENT|GENE`,
+  `USE DATA`, `CHECK DATA`, `UPDATE DATA`, `FORGET DATA`, `COMPARE DATA`,
+  `VALIDATE DATA`.
+- Controlled knowledge-to-genome conversion: GENE requires explicit validation and
+  a confidence gate (`MIN_GENE_CONFIDENCE`), and is written through the genome with
+  the checksum re-sealed (`Genome.record_evolution`). GENE is never produced
+  automatically.
+- `INTERPRETER/command_reference.py` — the new instructions documented in
+  `BEHAVIORAL_SYNTAX` (kept out of `COMMANDS`/`_ops` so the op-registry parity test
+  stays green).
+- `docs/KNOWLEDGE_SYSTEM.md` — the Phase 7 spec/reference.
+- `TESTS/test_knowledge_system.py` — 17 test areas.
+
+**Changed**
+
+- `INTERPRETER/dcaptn.py` — knowledge import, `KnowledgeStore` wiring, dispatch
+  branches, 10 handler methods, `MAKE DATA FROM` routing, `validate_structure`
+  recognition of the new instructions.
+- `TESTS/test_behavioral_language.py` — the `MAKE DATA` rejection test updated to
+  the implemented behavior (requires `FROM <subject>`; needs prior observations).
+
+**Verified**
+
+- Full suite: **334 passed** (was 317; +17 knowledge tests).
+- `TESTS/test_black_looters.py`: 52 passed — all 5 archetypes (FALCON, GRIMJAW,
+  MERCY, MIMIC, SHADE) still load and run.
+- Phase 7 core + interpreter smoke scripts pass (round-trip, legacy re-seal,
+  mutation inheritance, GENE gate, genome checksum).
+
+---
+
 ## Bugs fixed / gaps closed
 
 1. **No shared storage** → added `CORE/vault.py` (`SharedVault`) + Simulation `vault_store/vault_withdraw/vault_transfer` + `/api/vault*`. Atomic; no duplication, no loss, no negative quantities.

@@ -46,6 +46,23 @@
             margin-bottom: 10px;
         }
 
+        .ai-arena-btn {
+            margin-top: 14px;
+            background: linear-gradient(135deg, var(--accent-color), #6a0dad);
+            border: 1px solid var(--accent-hover);
+            color: #fff;
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(191,0,255,0.4);
+        }
+        .ai-arena-btn:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 0 20px rgba(217,77,255,0.6);
+        }
+
         .container {
             max-width: 1400px;
             margin: 0 auto;
@@ -343,6 +360,7 @@
     <header>
         <h1>⚔️ WARRIOR ROAD LIFE</h1>
         <p>Autonomous Evolutionary Warrior Simulation</p>
+        <button class="ai-arena-btn" onclick="window.open('/ai-arena', '_blank')" title="Ouvre l'arène IA dans une nouvelle fenêtre">⚔️ AI Arena — tester les combatants</button>
     </header>
 
     <div class="container">

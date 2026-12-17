@@ -14,8 +14,10 @@ from .llm_client import (LLMClient, LLMError, resolve_llm_from_env, PROVIDERS,
                          load_project_env)
 from .sandbox import (GenomeDiscoverySandbox, DiscoveredGenome, SandboxError,
                       LLMUnavailable)
+from .arena import AIArena, ArenaError, Combatant, BOT_ARCHETYPES
 
 __all__ = [
     "LLMClient", "LLMError", "resolve_llm_from_env", "PROVIDERS", "load_project_env",
     "GenomeDiscoverySandbox", "DiscoveredGenome", "SandboxError", "LLMUnavailable",
+    "AIArena", "ArenaError", "Combatant", "BOT_ARCHETYPES",
 ]

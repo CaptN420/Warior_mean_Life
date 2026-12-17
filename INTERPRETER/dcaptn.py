@@ -17,6 +17,10 @@ from CORE.infection import (active_infections, has_transmissible_infection,
                             stage_label, SYMPTOMS)
 from CORE.genome_evolution import GenomeEvolution, EVOLUTION_MODES, MUTATION_PRIORITIES
 from CORE import spells as _spells
+# Phase 7: structured data & knowledge system (TEMP / PERMANENT / GENE).
+from CORE.knowledge import (DataRecord, KnowledgeStore, TEMP, PERMANENT, GENE,
+                            VALIDATED, UNVALIDATED, OBSERVE_LOOP_MAX,
+                            BASE_CONFIDENCE, CONFIDENCE_STEP, MIN_GENE_CONFIDENCE)
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +81,26 @@ class ΔCaptNInterpreter:
         self._ops = self._build_operations()
         self.execution_log: list[dict] = []
         self._started_at: float | None = None
+        # --- Behavioral Language 2.0 (Phase 1): functions, control flow, actions ---
+        # Function declarations registered by `SET name:` + indented body. Bodies are
+        # stored with indent normalized relative to the declaration so they can run as
+        # standalone blocks. Definition lines are skipped by the main execution loop.
+        self._functions: dict[str, dict] = {}
+        self._function_lines: set[int] = set()
+        # Call stack for RUN/GO TO/JUMP TO. Bounded to prevent uncontrolled recursion.
+        self._call_stack: list[str] = []
+        self.MAX_CALL_DEPTH = 32          # absolute nested-call ceiling
+        self.MAX_RECURSION = 8            # repeated calls of a single function
+        self._no_rescan = False           # nested calls reuse the parent registry
+        self._goto_body_end: int | None = None  # GO TO/JUMP TO inline-body stop index
+        # --- Behavioral Language 2.0 (Phase 7): structured data & knowledge ---
+        # KnowledgeStore bridges the interpreter to the warrior's persistent
+        # fields (permanent_knowledge / genetic_knowledge). Observation bundles
+        # hold the structured findings collected by OBSERVE blocks; _pending_data
+        # holds the record built by MAKE DATA awaiting a STORE decision.
+        self.knowledge = KnowledgeStore(warrior=warrior)
+        self._observation_bundles: dict[str, list] = {}
+        self._pending_data: dict[str, DataRecord] = {}
 
     def _build_operations(self):
         return {
@@ -188,30 +212,67 @@ class ΔCaptNInterpreter:
             if m:
                 labels[m.group(1).upper()] = i
         self._labels = labels
-        pc = labels.get(self._resume_label, 0) if self._resume_label else 0
-        self._resume_label = None
         executed = 0
         self._started_at = time.time()
         if_stack: list[dict] = []
         try:
+            if not self._no_rescan:
+                self._scan_functions(lines)
+            self._goto_body_end = None
+            if self._resume_label:
+                if self._resume_label.startswith("fn:"):
+                    fname = self._resume_label[3:]
+                    self._require_function(fname)
+                    fn = self._functions[fname]
+                    pc = fn["body_start"]
+                    # GO TO/JUMP TO entered the body inline: let its lines run and
+                    # stop at the body end (no fall-through, no return to caller).
+                    for k in range(fn["body_start"], fn["body_end"]):
+                        self._function_lines.discard(k)
+                    self._goto_body_end = fn["body_end"]
+                else:
+                    pc = labels.get(self._resume_label, 0)
+            else:
+                pc = 0
+            self._resume_label = None
             while pc < len(lines) and self.context.running:
                 executed += 1
                 if executed > self.max_instructions:
                     return self._result(False, "Instruction budget exceeded", error="MAX_INSTRUCTIONS")
                 if self.EXECUTION_TIMEOUT_SECONDS is not None and time.time() - self._started_at > self.EXECUTION_TIMEOUT_SECONDS:
                     return self._result(False, "Execution timeout exceeded", error="TIMEOUT")
+                if self._goto_body_end is not None and pc >= self._goto_body_end:
+                    break
                 indent, line = lines[pc]
                 upper = line.upper()
+                if pc in self._function_lines:
+                    pc += 1; continue
                 if re.fullmatch(r"[A-Za-z_][\w]*\s*:", line):
                     pc += 1; continue
                 if upper in {"START", "ELSE", "END"}:
                     if upper == "ELSE":
-                        if if_stack and if_stack[-1]["condition"]:
+                        if if_stack and if_stack[-1].get("taken", if_stack[-1]["condition"]):
                             pc = self._find_matching_end(lines, pc, if_stack[-1]["indent"]) + 1
                             if_stack.pop(); continue
                     elif upper == "END" and if_stack:
                         if_stack.pop()
                     pc += 1; continue
+                if re.match(r"^ELSE\s+IF\s+", line, re.I):
+                    expr = re.sub(r"^ELSE\s+IF\s+", "", line, flags=re.I).strip()
+                    condition = self._evaluate_condition(expr, literal_mode="all")
+                    if not if_stack:
+                        raise ValueError("ELSE IF without matching IF")
+                    top = if_stack[-1]
+                    if top["taken"]:
+                        # An earlier branch already executed; skip this branch to END.
+                        pc = self._find_matching_end(lines, pc, top["indent"]) + 1
+                        if_stack.pop(); continue
+                    if condition:
+                        top["taken"] = True
+                        pc += 1; continue
+                    boundary = self._find_branch_boundary(lines, pc, top["indent"])
+                    pc = self._advance_branch(lines, pc, top["indent"], boundary, if_stack)
+                    continue
                 if upper.startswith("IF "):
                     expr = re.sub(r"^IF\s+", "", line, flags=re.I).strip()
                     has_then = bool(re.search(r"\s+THEN\s*$", expr, re.I))
@@ -219,10 +280,10 @@ class ΔCaptNInterpreter:
                     condition = self._evaluate_condition(expr, literal_mode="all")
                     has_end = self._has_matching_end(lines, pc, indent)
                     if has_end or has_then:
-                        if_stack.append({"condition": condition, "indent": indent})
+                        if_stack.append({"condition": condition, "indent": indent, "taken": condition})
                         if not condition:
-                            else_or_end = self._find_else_or_end(lines, pc, indent)
-                            if else_or_end is None:
+                            boundary = self._find_branch_boundary(lines, pc, indent)
+                            if boundary is None:
                                 # Unterminated IF with no ELSE: skip the whole indented
                                 # body, matching the legacy indented-IF false branch.
                                 if_stack.pop()
@@ -230,9 +291,7 @@ class ΔCaptNInterpreter:
                                 while pc < len(lines) and lines[pc][0] > indent:
                                     pc += 1
                             else:
-                                target = lines[else_or_end][1].upper()
-                                pc = else_or_end + 1
-                                if target == "END": if_stack.pop()
+                                pc = self._advance_branch(lines, pc, indent, boundary, if_stack)
                             continue
                     elif not condition:
                         pc += 1
@@ -242,6 +301,8 @@ class ΔCaptNInterpreter:
                     pc += 1; continue
                 if upper.startswith("SET "):
                     self._execute_set(line)
+                elif re.match(r"^CHECK\s+DATA\b", line, re.I):
+                    self._check_data(re.sub(r"^CHECK\s+DATA\s*", "", line, flags=re.I))
                 elif upper.startswith("CHECK "):
                     expr = line[6:].strip()
                     self.context.variables["CHECK_RESULT"] = self._evaluate_condition(expr, literal_mode="sentinels")
@@ -251,14 +312,39 @@ class ΔCaptNInterpreter:
                     # Extra tokens become RUN arguments (e.g. CAST_SPELL fire_bolt,
                     # LEARN_SPELLBOOK book_1, REJECT_MUTATION strength).
                     self.context.variables["_RUN_ARGS"] = [p.strip("\"'") for p in parts[1:]]
-                    self._run_operation(op)
+                    if op in self._functions:
+                        self._call_function(op)   # call + return; caller resumes here
+                    else:
+                        self._run_operation(op)
                 elif upper.startswith("JUMP "):
-                    target = line[5:].strip().upper()
+                    rest = line[5:].strip()
+                    if re.match(r"^TO\s+", rest, re.I):
+                        # JUMP TO <function>: unconditional transfer, stack reset.
+                        fname = re.sub(r"^TO\s+", "", rest, flags=re.I).strip()
+                        self._require_function(fname)
+                        self._call_stack.clear()
+                        self._resume_label = "fn:" + fname.upper()
+                        self.context.history.append({"instruction": "JUMP_TO", "function": fname.upper()})
+                        break
+                    target = rest.upper()
                     if target not in labels:
                         raise ValueError(f"Unknown section label: {target}")
                     self._resume_label = target
                     self.context.history.append({"instruction": "JUMP", "target": target})
                     break
+                elif re.match(r"^GO\s+TO\s+", line, re.I):
+                    # GO TO <function>: transfer, no automatic return to the caller.
+                    fname = re.sub(r"^GO\s+TO\s+", "", line, flags=re.I).strip()
+                    self._require_function(fname)
+                    self._resume_label = "fn:" + fname.upper()
+                    self.context.history.append({"instruction": "GO_TO", "function": fname.upper()})
+                    break
+                elif upper.startswith("DO "):
+                    self._do_action(line[3:])
+                elif upper.startswith("MAKE "):
+                    self._make(line[5:])
+                elif upper.startswith("TAKE "):
+                    self._take(line[5:])
                 elif upper.startswith("REPEAT "):
                     # Explicit repeat is intentionally bounded; it repeats the next indented statement.
                     count_text = line[7:].strip()
@@ -281,6 +367,24 @@ class ΔCaptNInterpreter:
                         pc = end
                 elif upper.startswith("WARRIOR:") or upper.startswith("SEED:") or upper.startswith("PERSONALITY:") or upper.startswith("PRIORITY:"):
                     pass
+                # --- Behavioral Language 2.0 (Phase 7): structured data & knowledge ---
+                elif re.match(r"^OBSERVE\s+\w+\s*(LOOP\s*)?:", line, re.I):
+                    # OBSERVE <subject>: / OBSERVE <subject> LOOP: block. Consumes the
+                    # indented CHECK body; pc is moved to the last body line so the
+                    # trailing pc += 1 lands after the block.
+                    pc = self._observe_block(line, lines, pc)
+                elif re.match(r"^STORE\s+(TEMP|PERMANENT|GENE)\b", line, re.I):
+                    self._store(re.sub(r"^STORE\s+", "", line, flags=re.I))
+                elif re.match(r"^USE\s+DATA\b", line, re.I):
+                    self._use_data(re.sub(r"^USE\s+DATA\s*", "", line, flags=re.I))
+                elif re.match(r"^UPDATE\s+DATA\b", line, re.I):
+                    self._update_data(re.sub(r"^UPDATE\s+DATA\s*", "", line, flags=re.I))
+                elif re.match(r"^FORGET\s+DATA\b", line, re.I):
+                    self._forget_data(re.sub(r"^FORGET\s+DATA\s*", "", line, flags=re.I))
+                elif re.match(r"^COMPARE\s+DATA\b", line, re.I):
+                    self._compare_data(re.sub(r"^COMPARE\s+DATA\s*", "", line, flags=re.I))
+                elif re.match(r"^VALIDATE\s+DATA\b", line, re.I):
+                    self._validate_data(re.sub(r"^VALIDATE\s+DATA\s*", "", line, flags=re.I))
                 elif upper in self._ops:
                     self._run_operation(upper)
                 else:
@@ -305,6 +409,170 @@ class ΔCaptNInterpreter:
         match = re.match(r"SET\s+([A-Za-z_]\w*)\s*=\s*(.+)$", line, re.I)
         if not match: raise ValueError(f"Invalid SET syntax: {line}")
         self.context.variables[match.group(1)] = self._resolve_value(match.group(2))
+
+    # ------------------------------------------------------------------
+    # Behavioral Language 2.0 (Phase 1): functions, control flow, actions
+    # ------------------------------------------------------------------
+    _RESERVED_FUNCTION_NAMES = {
+        "IF", "ELSE", "END", "THEN", "RUN", "JUMP", "GO", "TO", "DO", "MAKE",
+        "TAKE", "CHECK", "SET", "REPEAT", "START", "STOP", "ENDIF",
+        "WARRIOR", "SEED", "PERSONALITY", "PRIORITY",
+    }
+
+    def _scan_functions(self, lines):
+        """Register `SET name:` function declarations and their indented bodies.
+
+        A definition is not executed inline: its declaration and body lines are
+        recorded in ``self._function_lines`` and skipped by the main loop. The body
+        is stored with indent normalized relative to the declaration so it can run
+        as a standalone block via ``_call_function``.
+        """
+        self._functions = {}
+        self._function_lines = set()
+        n = len(lines)
+        i = 0
+        while i < n:
+            indent, text = lines[i]
+            m = re.match(r"^SET\s+([A-Za-z_]\w*)\s*:\s*$", text, re.IGNORECASE)
+            if not m:
+                i += 1
+                continue
+            name = m.group(1)
+            self._validate_function_name(name, i)
+            body = []
+            j = i + 1
+            while j < n and lines[j][0] > indent:
+                body.append((lines[j][0] - indent, lines[j][1]))
+                j += 1
+            if not body:
+                raise ValueError(f"Function '{name}' has an empty body (line {i + 1})")
+            if name.upper() in self._functions:
+                raise ValueError(f"Duplicate function declaration: '{name}' (line {i + 1})")
+            self._functions[name.upper()] = {"name": name, "body": body, "decl": i, "body_start": i + 1, "body_end": j}
+            for k in range(i, j):
+                self._function_lines.add(k)
+            i = j
+
+    def _validate_function_name(self, name, line_index):
+        if not re.fullmatch(r"[A-Za-z_]\w*", name):
+            raise ValueError(f"Invalid function name '{name}' (line {line_index + 1})")
+        if name.upper() in self._RESERVED_FUNCTION_NAMES:
+            raise ValueError(f"Function name '{name}' is reserved (line {line_index + 1})")
+        if name.upper() in self._ops:
+            raise ValueError(f"Function name '{name}' collides with an operation (line {line_index + 1})")
+
+    def _require_function(self, name):
+        if name.upper() not in self._functions:
+            raise ValueError(f"Undefined function: '{name}'")
+
+    def _call_function(self, name):
+        """Execute a declared function body with a bounded, cycle-guarded call stack.
+
+        RUN semantics: call + return — the caller resumes at the statement after the
+        call. Uncontrolled recursion raises a controlled error instead of hanging.
+        """
+        key = name.upper()
+        self._require_function(key)
+        if self._call_stack.count(key) >= self.MAX_RECURSION:
+            raise ValueError(f"Uncontrolled recursion in function '{key}' (max {self.MAX_RECURSION} nested calls)")
+        if len(self._call_stack) >= self.MAX_CALL_DEPTH:
+            raise ValueError(f"Call stack depth exceeded ({self.MAX_CALL_DEPTH})")
+        self._call_stack.append(key)
+        try:
+            body = self._functions[key]["body"]
+            block = "\n".join(" " * ind + text for ind, text in body)
+            nested = ΔCaptNInterpreter(self.warrior, max_instructions=self.max_instructions,
+                                       squad=self.squad, combat_view=self.combat_view)
+            nested.context = self.context
+            nested._functions = self._functions
+            nested._call_stack = self._call_stack
+            nested._no_rescan = True
+            result = nested.execute(block, None)
+            if not result.success:
+                raise RuntimeError(result.error)
+            return result
+        finally:
+            self._call_stack.pop()
+
+    def _do_action(self, target):
+        """DO <action>: perform an available game action by setting ACTION."""
+        target = target.strip()
+        if not target:
+            raise ValueError("DO requires an action")
+        key = target.upper()
+        if key not in self.ACTION_ALIASES:
+            raise ValueError(f"Unknown DO action: '{target}'")
+        action = self.ACTION_ALIASES[key]
+        self.context.variables["ACTION"] = action
+        self.context.decisions.append({"action": action, "reason": f"DO {target}"})
+        self.context.history.append({"instruction": "DO", "action": action})
+
+    def _make(self, target):
+        """MAKE <name>: construct a named behavioral construct (strategy).
+
+        Creates a real, queryable record so later instructions and the game can
+        reference it. `MAKE DATA FROM <subject>` belongs to the Phase 7 knowledge
+        system and builds a structured DataRecord instead of a strategy.
+        """
+        target = target.strip()
+        if not target:
+            raise ValueError("MAKE requires a target")
+        if target.upper().startswith("DATA"):
+            # MAKE DATA FROM <subject>: build a structured record (Phase 7).
+            self._make_data(target[4:])
+            return
+        if not re.fullmatch(r"[A-Za-z_]\w*", target):
+            raise ValueError(f"Invalid MAKE target: '{target}'")
+        strategies = self.context.variables.setdefault("_STRATEGIES", {})
+        strategies[target] = {"created_at": len(self.context.history), "status": "defined"}
+        self.context.variables[target] = target
+        self.context.history.append({"instruction": "MAKE", "target": target})
+
+    def _take(self, target):
+        """TAKE <target>: acquire a resource or retrieve a value.
+
+        `TAKE LOOT`/`TAKE RESOURCE`/`TAKE ITEM` performs resource acquisition
+        (collects detected loot). Any other target is resolved as a value — a
+        variable or a namespaced field (WARRIOR.health, OPPONENT.distance) — and
+        stored in TAKE_RESULT and the named variable. Resource acquisition is kept
+        distinct from reading a value.
+        """
+        target = target.strip()
+        if not target:
+            raise ValueError("TAKE requires a target")
+        if target.upper() in ("LOOT", "RESOURCE", "ITEM"):
+            self._run_operation("COLLECT_LOOT")
+            self.context.history.append({"instruction": "TAKE", "target": target, "kind": "resource"})
+            return
+        value = self._resolve_value(target)
+        self.context.variables["TAKE_RESULT"] = value
+        self.context.variables[target] = value
+        self.context.history.append({"instruction": "TAKE", "target": target, "kind": "value"})
+
+    def _find_branch_boundary(self, lines, start, indent):
+        """Index of the next ELSE IF / ELSE / END at `indent`, else None."""
+        for i in range(start + 1, len(lines)):
+            if lines[i][0] != indent:
+                continue
+            u = lines[i][1].upper()
+            if u == "ELSE" or u == "END" or u.startswith("ELSE IF"):
+                return i
+        return None
+
+    def _advance_branch(self, lines, pc, indent, boundary, if_stack):
+        """Move pc past the current unelected branch to the next boundary."""
+        if boundary is None:
+            pc += 1
+            while pc < len(lines) and lines[pc][0] > indent:
+                pc += 1
+            return pc
+        target = lines[boundary][1].upper()
+        if target.startswith("ELSE IF"):
+            return boundary
+        if target == "ELSE":
+            return boundary + 1
+        if_stack.pop()
+        return boundary + 1
 
     def _resolve_value(self, raw):
         value = raw.strip()
@@ -643,6 +911,263 @@ class ΔCaptNInterpreter:
     def _save_experience(self):
         if self.warrior:
             self.warrior.remember(MemoryType.COMBAT, f"Experience snapshot: {self.context.variables.get('ACTION', 'observe')}", 0.5, ["experience"], "dcaptn")
+
+    # ------------------------------------------- Phase 7: structured data & knowledge
+    def _subject_source(self, subject):
+        """Observable data source for a subject: namespaced view + observations.
+
+        Returns a flat dict of the fields actually available for the subject.
+        Fields that are not observable are simply absent (never fabricated).
+        """
+        s = str(subject).lower()
+        ns = self._namespace_snapshot()
+        obs = self.context.observations
+        src: dict = {}
+        if s in ("enemy", "opponent", "foe", "target", "adversary"):
+            src.update(ns.get("OPPONENT", {}))
+            for k, v in obs.items():
+                kl = str(k).lower()
+                if kl.startswith("enemy_") or kl.startswith("opponent_"):
+                    src[kl.split("_", 1)[1]] = v
+        elif s in ("self", "warrior", "me", "player"):
+            src.update(ns.get("WARRIOR", {}))
+        elif s in ("team", "allies", "squad", "party"):
+            src.update(ns.get("TEAM", {}))
+        elif s in ("environment", "zone", "area", "world"):
+            src.update(ns.get("ENVIRONMENT", {}))
+        elif s in ("loot", "treasure", "rewards"):
+            src.update(ns.get("LOOT", {}))
+        else:
+            for k, v in obs.items():
+                kl = str(k).lower()
+                if kl.startswith(s + "_"):
+                    src[kl[len(s) + 1:]] = v
+        return src
+
+    def _observe_block(self, line, lines, pc):
+        """OBSERVE <subject>: / OBSERVE <subject> LOOP: — structured observation.
+
+        Collects the indented CHECK lines into an observation bundle. The LOOP
+        variant repeats collection up to OBSERVE_LOOP_MAX times (bounded, so it
+        cannot loop forever) so repeated findings can raise confidence. Returns
+        the index of the last body line; the caller's pc += 1 lands after it.
+        """
+        m = re.match(r"^OBSERVE\s+(\w+)\s*(LOOP\s*)?:", line, re.I)
+        if not m:
+            raise ValueError(f"Invalid OBSERVE block: '{line}'")
+        subject = m.group(1)
+        loop = bool(m.group(2))
+        indent = lines[pc][0]
+        j = pc + 1
+        while j < len(lines) and lines[j][0] > indent:
+            j += 1
+        body = lines[pc + 1:j]
+        fields = []
+        for _, text in body:
+            cm = re.match(r"^CHECK\s+(\w+)\.(\w+)", text, re.I)
+            if cm and cm.group(1).lower() == subject.lower():
+                fields.append(cm.group(2))
+        iterations = OBSERVE_LOOP_MAX if loop else 1
+        bundle = []
+        for it in range(iterations):
+            src = self._subject_source(subject)
+            snapshot = {f: src.get(f.lower()) for f in fields} if fields else dict(src)
+            snapshot["_iteration"] = it + 1
+            bundle.append(snapshot)
+        self._observation_bundles[subject.lower()] = bundle
+        # Learning event: an observation is NOT automatically stored knowledge.
+        self.knowledge.record_learning_event(subject, {
+            "fields": fields or "all", "iterations": iterations})
+        self.context.variables["OBSERVED_SUBJECT"] = subject
+        self.context.variables["OBSERVATION_ITERATIONS"] = iterations
+        self.context.variables["OBSERVED_FIELDS"] = len(fields) if fields else len(self._subject_source(subject))
+        self.context.history.append({"instruction": "OBSERVE", "subject": subject,
+                                     "loop": loop, "iterations": iterations, "fields": fields})
+        return j - 1
+
+    def _make_data(self, rest):
+        """MAKE DATA FROM <subject> — build a DataRecord from the observation bundle."""
+        rest = rest.strip()
+        m = re.match(r"^FROM\s+(\w+)", rest, re.I)
+        if not m:
+            raise ValueError("MAKE DATA requires 'FROM <subject>'")
+        subject = m.group(1)
+        bundle = self._observation_bundles.get(subject.lower())
+        if not bundle:
+            raise ValueError(
+                f"MAKE DATA FROM {subject}: no observations collected. "
+                f"Add an 'OBSERVE {subject}:' block first.")
+        value: dict = {}
+        for snap in bundle:
+            for k, v in snap.items():
+                if k == "_iteration":
+                    continue
+                if v is not None:
+                    value.setdefault(k, v)
+        # Repeated confirmation raises confidence (bounded at 1.0).
+        confidence = min(1.0, BASE_CONFIDENCE + CONFIDENCE_STEP * max(0, len(bundle) - 1))
+        record = DataRecord(
+            name=f"{subject.lower()}_data", subject=subject, value=value,
+            source="observation", confidence=confidence, layer=TEMP,
+            observations=[dict(s) for s in bundle])
+        self._pending_data[subject.lower()] = record
+        self.context.variables["PENDING_DATA"] = record.name
+        self.context.variables["PENDING_DATA_SUBJECT"] = subject
+        self.context.variables["PENDING_DATA_CONFIDENCE"] = confidence
+        self.context.history.append({"instruction": "MAKE_DATA", "subject": subject,
+                                     "record": record.name, "confidence": confidence})
+
+    def _store(self, rest):
+        """STORE TEMP|PERMANENT|GENE <name> — commit the pending record to a layer."""
+        rest = rest.strip()
+        m = re.match(r"^(TEMP|PERMANENT|GENE)\s+(\w+)", rest, re.I)
+        if not m:
+            raise ValueError("STORE requires 'TEMP|PERMANENT|GENE <name>'")
+        layer = m.group(1).upper()
+        name = m.group(2)
+        # Commit the most recently built pending record.
+        record = None
+        for rec in self._pending_data.values():
+            record = rec
+        if record is None:
+            raise ValueError(
+                f"STORE {layer} {name}: no pending data. Use 'MAKE DATA FROM <subject>' first.")
+        if layer == GENE:
+            # Controlled knowledge-to-genome conversion: explicit validation gate.
+            if record.validation_status != VALIDATED:
+                raise ValueError(
+                    f"STORE GENE {name}: record '{record.name}' is not validated. "
+                    f"Run 'VALIDATE DATA {record.name}' first.")
+            if record.confidence < MIN_GENE_CONFIDENCE:
+                raise ValueError(
+                    f"STORE GENE {name}: confidence {record.confidence:.2f} below the "
+                    f"genetic threshold {MIN_GENE_CONFIDENCE:.2f}.")
+        record.layer = layer
+        self.knowledge.store(layer, name, record)
+        self.context.variables[f"STORED_{layer}"] = name
+        self.context.history.append({"instruction": "STORE", "layer": layer,
+                                     "name": name, "record": record.name})
+
+    def _use_data(self, rest):
+        """USE DATA <name> — load a record into variables so conditions can read it."""
+        rest = rest.strip()
+        if not rest:
+            raise ValueError("USE DATA requires a record name")
+        name = rest.split()[0].strip("\"'")
+        record = self.knowledge.peek(name)
+        if record is None:
+            raise ValueError(f"USE DATA: unknown data record '{name}'")
+        # Expose the record value so '<name>.<field>' resolves in conditions.
+        self.context.variables[name] = record.value
+        self.context.variables[name.upper()] = record.value
+        self.context.variables["DATA_USED"] = name
+        self.context.variables["DATA_USED_CONFIDENCE"] = record.confidence
+        self.context.variables["DATA_USED_VALIDATION"] = record.validation_status
+        self.context.history.append({"instruction": "USE_DATA", "name": name})
+
+    def _check_data(self, rest):
+        """CHECK DATA <name>[.field] — test a record's existence or a field value."""
+        rest = rest.strip()
+        if not rest:
+            raise ValueError("CHECK DATA requires a record reference")
+        ref = rest.split()[0].strip("\"'")
+        if "." in ref:
+            name, field = ref.split(".", 1)
+            record = self.knowledge.peek(name)
+            if record is None:
+                self.context.variables["CHECK_RESULT"] = False
+                self.context.variables["DATA_CHECK_VALUE"] = None
+                return
+            val = record.get_field(field)
+            self.context.variables["CHECK_RESULT"] = bool(val)
+            self.context.variables["DATA_CHECK_VALUE"] = val
+        else:
+            record = self.knowledge.peek(ref)
+            self.context.variables["CHECK_RESULT"] = record is not None
+            self.context.variables["DATA_CHECK_VALUE"] = record.value if record else None
+        self.context.history.append({"instruction": "CHECK_DATA", "ref": ref})
+
+    def _update_data(self, rest):
+        """UPDATE DATA <name> [field=value ...] — update a record (contradiction resolution).
+
+        Keys that are DataRecord attributes (confidence, source, subject, ...) are set
+        directly; any other key updates a field inside the record's ``value`` mapping.
+        """
+        rest = rest.strip()
+        if not rest:
+            raise ValueError("UPDATE DATA requires a record name")
+        parts = rest.split()
+        name = parts[0].strip("\"'")
+        record = self.knowledge.peek(name)
+        if record is None:
+            raise ValueError(f"UPDATE DATA: unknown data record '{name}'")
+        attr_fields = set(DataRecord.__dataclass_fields__)
+        attr_changes: dict = {}
+        value_changes: dict = {}
+        for tok in parts[1:]:
+            if "=" in tok:
+                key, _, val = tok.partition("=")
+                key = key.strip()
+                v = self._resolve_value(val.strip().strip("\"'"))
+                if key in attr_fields:
+                    attr_changes[key] = v
+                else:
+                    value_changes[key] = v
+        # Value-field updates go into the record's value mapping.
+        if value_changes:
+            if isinstance(record.value, dict):
+                for k, v in value_changes.items():
+                    record.value[k] = v
+            elif record.value is None:
+                record.value = dict(value_changes)
+            else:
+                record.value = {"value": record.value, **value_changes}
+        # Any update re-confirms the record: confidence grows, bounded at 1.0.
+        if value_changes or attr_changes:
+            attr_changes.setdefault("confidence", min(1.0, record.confidence + CONFIDENCE_STEP))
+            attr_changes["source"] = "updated"
+        self.knowledge.update(name, **attr_changes)  # sets attrs + re-syncs the layer
+        record.touch()
+        self.context.variables["DATA_UPDATED"] = name
+        self.context.history.append({"instruction": "UPDATE_DATA", "name": name,
+                                     "changes": {**value_changes, **attr_changes}})
+
+    def _forget_data(self, rest):
+        """FORGET DATA <name> [layer] — remove a record from memory."""
+        rest = rest.strip()
+        if not rest:
+            raise ValueError("FORGET DATA requires a record name")
+        parts = rest.split()
+        name = parts[0].strip("\"'")
+        layer = parts[1].upper() if len(parts) > 1 and parts[1].upper() in ("TEMP", "PERMANENT", "GENE") else None
+        removed = self.knowledge.forget(name, layer)
+        self.context.variables["DATA_FORGOTTEN"] = name
+        self.context.variables["DATA_FORGOT_RESULT"] = removed
+        self.context.history.append({"instruction": "FORGET_DATA", "name": name,
+                                     "layer": layer, "removed": removed})
+
+    def _compare_data(self, rest):
+        """COMPARE DATA <a> <b> — compare two records (or a record and a literal)."""
+        rest = rest.strip()
+        parts = rest.split()
+        if len(parts) < 2:
+            raise ValueError("COMPARE DATA requires two operands")
+        result = self.knowledge.compare(parts[0].strip("\"'"), parts[1].strip("\"'"))
+        self.context.variables["DATA_COMPARE_RESULT"] = result
+        self.context.variables["DATA_COMPARE_EQUAL"] = result["equal"]
+        self.context.history.append({"instruction": "COMPARE_DATA", "a": parts[0], "b": parts[1],
+                                     "equal": result["equal"]})
+
+    def _validate_data(self, rest):
+        """VALIDATE DATA <name> — mark a record validated (prerequisite for GENE)."""
+        rest = rest.strip()
+        if not rest:
+            raise ValueError("VALIDATE DATA requires a record name")
+        name = rest.split()[0].strip("\"'")
+        record = self.knowledge.validate(name)
+        self.context.variables["DATA_VALIDATED"] = name
+        self.context.variables["DATA_VALIDATION_STATUS"] = record.validation_status
+        self.context.history.append({"instruction": "VALIDATE_DATA", "name": name})
 
     def _set_action(self):
         # The operation name is supplied by the current instruction line.
@@ -1229,7 +1754,8 @@ class ΔCaptNInterpreter:
     # ------------------------------------------------------- structural safety
     def validate_structure(self, code: str) -> dict:
         """Detect structural problems WITHOUT executing the program: missing END,
-        unknown RUN commands, invalid JUMP targets, invalid SET syntax and
+        unknown RUN commands, invalid JUMP/GO TO/JUMP TO targets, undefined or
+        duplicate function declarations, invalid SET syntax, unknown DO actions and
         unknown namespaced variables. Used by Warrior Studio validation.
         Returns {"valid": bool, "issues": [...], "labels": [...]}."""
         issues: list[dict] = []
@@ -1246,9 +1772,26 @@ class ΔCaptNInterpreter:
             m = re.fullmatch(r"([A-Za-z_][\w]*)\s*:", text)
             if m:
                 labels[m.group(1).upper()] = i
+        declared_functions: set[str] = set()
+        for _, text in lines:
+            m_fn = re.match(r"^SET\s+([A-Za-z_]\w*)\s*:\s*$", text, re.I)
+            if m_fn:
+                declared_functions.add(m_fn.group(1).upper())
+        seen_functions: set[str] = set()
         if_stack: list[int] = []
+        # Phase 7: OBSERVE <subject>: blocks own an indented CHECK body; those
+        # lines are field selectors, not standalone instructions, so skip them.
+        observe_body_lines: set[int] = set()
+        for i, (indent, text) in enumerate(lines):
+            if re.match(r"^OBSERVE\s+\w+\s*(LOOP\s*)?:", text, re.I):
+                j = i + 1
+                while j < len(lines) and lines[j][0] > indent:
+                    observe_body_lines.add(j)
+                    j += 1
         for i, (indent, text) in enumerate(lines):
             upper = text.upper()
+            if i in observe_body_lines:
+                continue
             if re.fullmatch(r"[A-Za-z_][\w]*\s*:", text):
                 continue
             if upper in {"START", "ELSE", "END"}:
@@ -1279,15 +1822,76 @@ class ΔCaptNInterpreter:
                     issues.append({"line": i + 1, "issue": msg, "severity": severity})
                 if_stack.append(indent)
                 continue
+            if upper.startswith("ELSE IF "):
+                if not if_stack:
+                    issues.append({"line": i + 1, "issue": "ELSE IF without matching IF", "severity": "error"})
+                expr = re.sub(r"^ELSE\s+IF\s+", "", text, flags=re.I).strip()
+                expr = re.sub(r"\s+THEN\s*$", "", expr, flags=re.I).strip()
+                try:
+                    self._evaluate_condition(expr, literal_mode="all")
+                except (ValueError, TypeError) as e:
+                    msg = str(e)
+                    severity = ("warning" if "Unknown variable" in msg
+                                or "not supported between" in msg else "error")
+                    issues.append({"line": i + 1, "issue": msg, "severity": severity})
+                continue
             if upper.startswith("RUN "):
                 op = text[4:].strip().split()[0].upper()
-                if op not in self._ops:
+                if op not in self._ops and op not in declared_functions:
                     issues.append({"line": i + 1, "issue": f"Unknown command: {op}", "severity": "error"})
                 continue
             if upper.startswith("JUMP "):
-                target = text[5:].strip().upper()
+                rest = text[5:].strip()
+                if re.match(r"^TO\s+", rest, re.I):
+                    fname = re.sub(r"^TO\s+", "", rest, flags=re.I).strip().upper()
+                    if fname not in declared_functions:
+                        issues.append({"line": i + 1, "issue": f"Undefined function: {fname}", "severity": "error"})
+                    continue
+                target = rest.upper()
                 if target not in labels:
                     issues.append({"line": i + 1, "issue": f"Invalid jump target: {target}", "severity": "error"})
+                continue
+            if re.match(r"^GO\s+TO\s+", text, re.I):
+                fname = re.sub(r"^GO\s+TO\s+", "", text, flags=re.I).strip().upper()
+                if fname not in declared_functions:
+                    issues.append({"line": i + 1, "issue": f"Undefined function: {fname}", "severity": "error"})
+                continue
+            m_fn = re.match(r"^SET\s+([A-Za-z_]\w*)\s*:\s*$", text, re.I)
+            if m_fn:
+                name = m_fn.group(1)
+                if name.upper() in self._RESERVED_FUNCTION_NAMES:
+                    issues.append({"line": i + 1, "issue": f"Function name '{name}' is reserved", "severity": "error"})
+                elif name.upper() in self._ops:
+                    issues.append({"line": i + 1, "issue": f"Function name '{name}' collides with an operation", "severity": "error"})
+                elif name.upper() in seen_functions:
+                    issues.append({"line": i + 1, "issue": f"Duplicate function declaration: '{name}'", "severity": "error"})
+                else:
+                    seen_functions.add(name.upper())
+                continue
+            if upper.startswith("DO "):
+                action = text[3:].strip().upper()
+                if not action or action not in self.ACTION_ALIASES:
+                    issues.append({"line": i + 1, "issue": f"Unknown DO action: {text[3:].strip()}", "severity": "error"})
+                continue
+            if upper.startswith("MAKE "):
+                target = text[5:].strip()
+                if not target:
+                    issues.append({"line": i + 1, "issue": "MAKE requires a target", "severity": "error"})
+                elif target.upper().startswith("DATA"):
+                    # MAKE DATA FROM <subject> is valid (Phase 7); bare MAKE DATA is not.
+                    if not re.match(r"^DATA\s+FROM\s+\w+", target, re.I):
+                        issues.append({"line": i + 1, "issue": "MAKE DATA requires 'FROM <subject>'", "severity": "error"})
+                continue
+            # --- Phase 7: structured data & knowledge instructions ---
+            if re.match(r"^OBSERVE\s+\w+\s*(LOOP\s*)?:", text, re.I):
+                continue
+            if re.match(r"^STORE\s+(TEMP|PERMANENT|GENE)\b", text, re.I):
+                continue
+            if re.match(r"^(USE|CHECK|UPDATE|FORGET|COMPARE|VALIDATE)\s+DATA\b", text, re.I):
+                continue
+            if upper.startswith("TAKE "):
+                if not text[5:].strip():
+                    issues.append({"line": i + 1, "issue": "TAKE requires a target", "severity": "error"})
                 continue
             if upper.startswith("SET "):
                 if not re.match(r"SET\s+([A-Za-z_]\w*)\s*=\s*(.+)$", text, re.I):

@@ -9,6 +9,7 @@
 - Server-side ΔCaptN validation and program installation using the canonical interpreter.
 - Beginner/advanced/expert progressive controls.
 - Derived condition aliases, including `HEALTH_CRITICAL`; uppercase derived health is authoritative over stale lowercase observations.
+- **Knowledge system (Phase 7, 2026-12-17):** structured `DataRecord` + `KnowledgeStore` with TEMP / PERMANENT / GENE layers (`CORE/knowledge/`), wired into ΔCaptN as 11 data instructions plus `OBSERVE`/`OBSERVE LOOP` and `VALIDATE DATA`. PERMANENT persists on `Warrior.permanent_knowledge`; GENE is validated inheritable knowledge written through the genome with the checksum re-sealed. GENE is never produced automatically (explicit validation + confidence gate). Spec: `docs/KNOWLEDGE_SYSTEM.md`; tests: `TESTS/test_knowledge_system.py` (17 areas).
 - Regression coverage for the health condition and Studio API (the API test is skipped in environments where Flask is not installed; Flask is declared in `requirements.txt`).
 
 ## Not implemented — do not deploy as if these exist

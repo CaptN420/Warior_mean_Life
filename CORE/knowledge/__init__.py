@@ -1,0 +1,38 @@
+"""Knowledge subsystem: structured data records and three storage layers."""
+from .knowledge import (
+    DataRecord,
+    KnowledgeStore,
+    TEMP,
+    PERMANENT,
+    GENE,
+    LAYERS,
+    UNVALIDATED,
+    VALIDATED,
+    CONFLICTED,
+    MAX_TEMP_RECORDS,
+    MAX_PERMANENT_RECORDS,
+    DEFAULT_TEMP_TTL,
+    MIN_GENE_CONFIDENCE,
+    OBSERVE_LOOP_MAX,
+    BASE_CONFIDENCE,
+    CONFIDENCE_STEP,
+)
+
+__all__ = [
+    "DataRecord",
+    "KnowledgeStore",
+    "TEMP",
+    "PERMANENT",
+    "GENE",
+    "LAYERS",
+    "UNVALIDATED",
+    "VALIDATED",
+    "CONFLICTED",
+    "MAX_TEMP_RECORDS",
+    "MAX_PERMANENT_RECORDS",
+    "DEFAULT_TEMP_TTL",
+    "MIN_GENE_CONFIDENCE",
+    "OBSERVE_LOOP_MAX",
+    "BASE_CONFIDENCE",
+    "CONFIDENCE_STEP",
+]

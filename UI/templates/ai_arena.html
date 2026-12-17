@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Arena — Warrior Road Life</title>
+<style>
+    :root {
+        --bg-color: #0a0a0f;
+        --panel-bg: #111118;
+        --border-color: #8a2be2;
+        --text-color: #e0e0e0;
+        --accent-color: #bf00ff;
+        --accent-hover: #d94dff;
+        --success-color: #00ff88;
+        --warning-color: #ffaa00;
+        --danger-color: #ff4444;
+        --input-bg: #1a1a25;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 16px;
+        min-height: 100vh;
+    }
+    header {
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px;
+    }
+    header h1 { color: var(--accent-color); font-size: 1.5em; text-shadow: 0 0 14px var(--accent-color); }
+    .badge {
+        background: rgba(191,0,255,0.12); border: 1px solid var(--border-color);
+        color: var(--accent-hover); border-radius: 20px; padding: 4px 12px; font-size: 0.78em;
+    }
+    .badge.iso { border-color: var(--success-color); color: var(--success-color); background: rgba(0,255,136,0.08); }
+    header a.back { margin-left: auto; color: var(--accent-hover); text-decoration: none; font-size: 0.9em; }
+    header a.back:hover { text-decoration: underline; }
+    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+        background: var(--panel-bg); border: 1px solid var(--border-color);
+        border-radius: 10px; padding: 14px; margin-bottom: 16px;
+    }
+    .panel h2 { color: var(--accent-color); font-size: 1.1em; margin-bottom: 10px; }
+    .panel h3 { color: var(--text-color); font-size: 0.95em; margin: 12px 0 8px; }
+    .muted { color: #8888a0; font-size: 0.82em; }
+    /* roster */
+    .roster-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+    .combatant-card {
+        background: var(--input-bg); border: 1px solid #333345; border-radius: 8px;
+        padding: 8px 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .combatant-card.sel-a { border-color: var(--success-color); }
+    .combatant-card.sel-b { border-color: var(--danger-color); }
+    .combatant-card.in-rr { border-color: var(--warning-color); }
+    .combatant-card .cname { font-weight: 600; }
+    .kind-badge { font-size: 0.68em; border-radius: 4px; padding: 2px 6px; text-transform: uppercase; }
+    .kind-bot { background: rgba(0,255,136,0.12); color: var(--success-color); }
+    .kind-custom { background: rgba(191,0,255,0.12); color: var(--accent-hover); }
+    .kind-discovered { background: rgba(255,170,0,0.12); color: var(--warning-color); }
+    .combatant-card .spacer { flex: 1; }
+    .mini-btn {
+        background: #22222f; border: 1px solid #444455; color: var(--text-color);
+        border-radius: 6px; padding: 3px 9px; font-size: 0.78em; cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent-color); color: var(--accent-hover); }
+    .mini-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+    .mini-btn.del { color: #ff6b6b; border-color: #5a3030; }
+    .mini-btn.del:hover { background: #ff4444; color: #fff; border-color: #ff4444; }
+    .mini-btn.edit { color: var(--warning-color); border-color: #5a4a20; }
+    .mini-btn.edit:hover { background: var(--warning-color); color: #1a1a25; border-color: var(--warning-color); }
+    /* editor */
+    label.field { display: block; margin-bottom: 10px; }
+    label.field span { display: block; font-size: 0.8em; color: #9999aa; margin-bottom: 4px; }
+    input[type=text], textarea, select {
+        width: 100%; background: var(--input-bg); border: 1px solid #333345;
+        color: var(--text-color); border-radius: 6px; padding: 8px; font-size: 0.9em;
+    }
+    textarea { font-family: 'Courier New', monospace; min-height: 150px; resize: vertical; }
+    .traits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 8px 0; }
+    .trait-row { display: flex; align-items: center; gap: 6px; font-size: 0.78em; }
+    .trait-row .tname { width: 84px; color: #9999aa; }
+    .trait-row input[type=range] { flex: 1; accent-color: var(--accent-color); }
+    .trait-row .tval { width: 30px; text-align: right; color: var(--accent-hover); }
+    .btn {
+        background: var(--accent-color); border: none; color: #fff; border-radius: 8px;
+        padding: 9px 16px; font-size: 0.9em; cursor: pointer; font-weight: 600;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { background: #444455; cursor: not-allowed; }
+    .btn.secondary { background: #22222f; border: 1px solid #444455; }
+    .btn.secondary:hover { border-color: var(--accent-color); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .tpl-btn { background: #22222f; border: 1px solid #444455; color: var(--text-color);
+        border-radius: 6px; padding: 4px 10px; font-size: 0.78em; cursor: pointer; margin: 2px; }
+    .tpl-btn:hover { border-color: var(--accent-color); color: var(--accent-hover); }
+    /* match panel */
+    .vs-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+    .slot {
+        flex: 1; min-width: 160px; background: var(--input-bg); border: 1px solid #333345;
+        border-radius: 8px; padding: 10px; text-align: center;
+    }
+    .slot .slot-label { font-size: 0.72em; color: #8888a0; text-transform: uppercase; }
+    .slot .slot-name { font-size: 1.05em; font-weight: 700; margin-top: 4px; min-height: 1.3em; }
+    .slot.a { border-color: var(--success-color); }
+    .slot.b { border-color: var(--danger-color); }
+    .vs { font-size: 1.3em; color: var(--accent-color); font-weight: 700; }
+    .result-box { margin-top: 12px; }
+    .result-headline { font-size: 1.2em; font-weight: 700; margin-bottom: 8px; }
+    .result-headline.win-a { color: var(--success-color); }
+    .result-headline.win-b { color: var(--danger-color); }
+    .result-headline.draw { color: var(--warning-color); }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+    .stat {
+        background: var(--input-bg); border: 1px solid #333345; border-radius: 8px;
+        padding: 8px; text-align: center;
+    }
+    .stat .slabel { font-size: 0.7em; color: #8888a0; text-transform: uppercase; }
+    .stat .sval { font-size: 1.1em; font-weight: 700; margin-top: 2px; }
+    pre.ascii {
+        background: #05050a; border: 1px solid #333345; border-radius: 8px;
+        padding: 10px; font-family: 'Courier New', monospace; font-size: 0.72em;
+        overflow-x: auto; margin-top: 10px; white-space: pre;
+    }
+    table.standings { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    table.standings th, table.standings td { border: 1px solid #333345; padding: 6px 10px; text-align: left; font-size: 0.85em; }
+    table.standings th { background: var(--input-bg); color: var(--accent-hover); }
+    table.standings tr.champ td { background: rgba(0,255,136,0.08); }
+    .error-box { background: rgba(255,68,68,0.1); border: 1px solid var(--danger-color);
+        color: var(--danger-color); border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 0.85em; }
+    .history-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+    .history-item { background: var(--input-bg); border: 1px solid #333345; border-radius: 6px;
+        padding: 6px 10px; font-size: 0.8em; display: flex; gap: 8px; flex-wrap: wrap; }
+    .history-item .hwin { font-weight: 700; }
+    .toast { position: fixed; bottom: 16px; right: 16px; background: var(--panel-bg);
+        border: 1px solid var(--success-color); color: var(--success-color); border-radius: 8px;
+        padding: 10px 16px; font-size: 0.85em; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+    <h1>⚔️ AI Arena</h1>
+    <span class="badge iso">Isolated from live game</span>
+    <span class="badge" id="status-badge">loading…</span>
+    <a class="back" href="/">← Back to game</a>
+</header>
+
+<div class="layout">
+    <!-- LEFT: roster + editor -->
+    <div>
+        <div class="panel">
+            <h2>Combatants</h2>
+            <p class="muted">Field a combatant as <b>A</b> or <b>B</b>, or tick <b>RR</b> to add it to a round-robin tournament.</p>
+            <div class="roster-list" id="roster"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Develop a combatant</h2>
+            <label class="field"><span>Name</span>
+                <input type="text" id="c-name" placeholder="e.g. MY_AI_V1">
+            </label>
+            <h3>Traits (0–100)</h3>
+            <div class="traits-grid" id="traits"></div>
+            <h3>Behavior program (ΔCaptN)</h3>
+            <div>
+                <button class="tpl-btn" data-tpl="predator">Predator (aggressive)</button>
+                <button class="tpl-btn" data-tpl="guardian">Guardian (defensive)</button>
+                <button class="tpl-btn" data-tpl="tactician">Tactician (balanced)</button>
+            </div>
+            <label class="field" style="margin-top:8px;"><span>Program</span>
+                <textarea id="c-program" placeholder="START:&#10;RUN OBSERVE&#10;..."></textarea>
+            </label>
+            <div class="btn-row">
+                <button class="btn" id="save-combatant">💾 Save combatant</button>
+                <button class="btn secondary" id="clear-editor">Clear</button>
+            </div>
+            <p class="muted" id="editor-msg"></p>
+        </div>
+    </div>
+
+    <!-- RIGHT: arena -->
+    <div>
+        <div class="panel">
+            <h2>Match — A vs B</h2>
+            <div class="vs-row">
+                <div class="slot a"><div class="slot-label">Combatant A</div><div class="slot-name" id="slot-a-name">—</div></div>
+                <div class="vs">VS</div>
+                <div class="slot b"><div class="slot-label">Combatant B</div><div class="slot-name" id="slot-b-name">—</div></div>
+            </div>
+            <div class="btn-row">
+                <button class="btn" id="run-match" disabled>⚔️ Run match</button>
+                <label class="muted" style="display:flex;align-items:center;gap:6px;">
+                    <input type="checkbox" id="show-ascii"> show arena snapshot
+                </label>
+                <label class="muted" style="display:flex;align-items:center;gap:6px;">
+                    step cap <input type="number" id="step-cap" value="300" min="10" max="2000" style="width:70px;">
+                </label>
+            </div>
+            <div id="match-result" class="result-box"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Round-robin tournament</h2>
+            <p class="muted">Every selected combatant fights every other once. Champion = most wins.</p>
+            <div class="btn-row">
+                <button class="btn" id="run-rr" disabled>🏆 Run tournament (<span id="rr-count">0</span>)</button>
+                <button class="btn secondary" id="clear-rr">Clear selection</button>
+            </div>
+            <div id="rr-result" class="result-box"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Recent matches</h2>
+            <div class="history-list" id="history"></div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const TEMPLATES = {
+    predator: "START:\nRUN OBSERVE\nRUN ANALYZE\nIF enemy_distance <= 1 THEN\n    RUN ATTACK\nELSE\n    RUN APPROACH\nEND\nRUN ANALYZE_OPPONENT\nRUN LEARN\n",
+    guardian: "START:\nRUN OBSERVE\nRUN ANALYZE\nIF under_attack THEN\n    RUN BLOCK\nELSE\n    IF enemy_distance <= 1 THEN\n        RUN ATTACK\n    ELSE\n        RUN APPROACH\n    END\nEND\nRUN LEARN\n",
+    tactician: "START:\nRUN OBSERVE\nRUN ANALYZE_OPPONENT\nIF enemy_distance <= 1 AND enemy_health < 35 THEN\n    RUN ATTACK\nELSE\n    IF under_attack THEN\n        RUN DODGE\n    ELSE\n        RUN NEURAL_DECIDE\n    END\nEND\nRUN LEARN\n"
+};
+
+let traitNames = [];
+let roster = [];            // {spec, kind, name}
+let customCombatants = [];  // user-created specs (persisted)
+let selectedA = null, selectedB = null;
+let tournament = [];        // array of specs
+
+const $ = (id) => document.getElementById(id);
+
+function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ---- roster ----
+async function loadStatus() {
+    const r = await fetch("/api/ai-arena/status");
+    const data = await r.json();
+    traitNames = (data.status && data.status.trait_names) || [];
+    roster = [];
+    for (const b of (data.bots || [])) roster.push({ spec: b, kind: "bot", name: b.name });
+    for (const d of (data.discovered || [])) roster.push({ spec: d, kind: "discovered", name: d.name });
+    for (const c of customCombatants) roster.push({ spec: c, kind: "custom", name: c.name });
+    $("status-badge").textContent = `${roster.length} combatants · ${data.status ? data.status.bot_archetypes.length : 0} bot types`;
+    renderRoster();
+    renderTraits();
+}
+
+function renderRoster() {
+    const el = $("roster");
+    if (!roster.length) { el.innerHTML = '<p class="muted">No combatants yet.</p>'; return; }
+    el.innerHTML = roster.map((entry, i) => {
+        const s = entry.spec;
+        const isA = selectedA && selectedA.name === s.name && selectedA.kind === s.kind;
+        const isB = selectedB && selectedB.name === s.name && selectedB.kind === s.kind;
+        const inRR = tournament.some(t => t.name === s.name && t.kind === s.kind);
+        const cls = ["combatant-card"];
+        if (isA) cls.push("sel-a"); if (isB) cls.push("sel-b"); if (inRR) cls.push("in-rr");
+        const kindCls = entry.kind === "bot" ? "kind-bot" : (entry.kind === "discovered" ? "kind-discovered" : "kind-custom");
+        const manageBtns = entry.kind === "custom"
+            ? `<button class="mini-btn edit" onclick="editCombatant(${i})" title="Load into editor to modify">✎</button>
+               <button class="mini-btn del" onclick="deleteCombatant(${i})" title="Delete this combatant">🗑</button>`
+            : "";
+        return `<div class="${cls.join(' ')}">
+            <span class="cname">${esc(s.name)}</span>
+            <span class="kind-badge ${kindCls}">${entry.kind}${s.archetype ? ' · ' + esc(s.archetype) : ''}</span>
+            <span class="spacer"></span>
+            <button class="mini-btn ${isA ? 'active' : ''}" onclick="fieldAs(${i},'a')">A</button>
+            <button class="mini-btn ${isB ? 'active' : ''}" onclick="fieldAs(${i},'b')">B</button>
+            <button class="mini-btn ${inRR ? 'active' : ''}" onclick="toggleRR(${i})">RR</button>
+            ${manageBtns}
+        </div>`;
+    }).join("");
+}
+
+function fieldAs(i, slot) {
+    const spec = roster[i].spec;
+    if (slot === "a") selectedA = spec; else selectedB = spec;
+    $("slot-a-name").textContent = selectedA ? selectedA.name : "—";
+    $("slot-b-name").textContent = selectedB ? selectedB.name : "—";
+    $("run-match").disabled = !(selectedA && selectedB);
+    renderRoster();
+}
+
+function toggleRR(i) {
+    const spec = roster[i].spec;
+    const idx = tournament.findIndex(t => t.name === spec.name && t.kind === spec.kind);
+    if (idx >= 0) tournament.splice(idx, 1); else tournament.push(spec);
+    $("rr-count").textContent = tournament.length;
+    $("run-rr").disabled = tournament.length < 2;
+    renderRoster();
+}
+
+// ---- traits editor ----
+function renderTraits() {
+    const el = $("traits");
+    if (!traitNames.length) { el.innerHTML = '<p class="muted">Trait list unavailable.</p>'; return; }
+    el.innerHTML = traitNames.map(t => `
+        <div class="trait-row">
+            <span class="tname">${esc(t)}</span>
+            <input type="range" min="0" max="100" value="50" id="trait-${esc(t)}" oninput="document.getElementById('tv-${esc(t)}').textContent=this.value">
+            <span class="tval" id="tv-${esc(t)}">50</span>
+        </div>`).join("");
+}
+
+function collectTraits() {
+    const traits = {};
+    for (const t of traitNames) {
+        const el = document.getElementById("trait-" + t);
+        if (el) traits[t] = parseInt(el.value, 10);
+    }
+    return traits;
+}
+
+// ---- custom combatant ----
+function saveCombatant() {
+    const name = $("c-name").value.trim();
+    const program = $("c-program").value.trim();
+    const msg = $("editor-msg");
+    if (!name) { msg.textContent = "Name is required."; return; }
+    if (!program) { msg.textContent = "Behavior program is required."; return; }
+    const traits = collectTraits();
+    if (!Object.keys(traits).length) { msg.textContent = "No traits set."; return; }
+    const spec = { kind: "custom", name, traits, behavior_program: program, source: "custom" };
+    // replace existing with same name, else append
+    const idx = customCombatants.findIndex(c => c.name === name);
+    if (idx >= 0) customCombatants[idx] = spec; else customCombatants.push(spec);
+    persistCustom();
+    loadStatus();
+    msg.textContent = `Saved "${name}" (${customCombatants.length} custom combatants).`;
+    toast(`Combatant "${name}" saved`);
+}
+
+function persistCustom() {
+    try { localStorage.setItem("ai_arena_custom", JSON.stringify(customCombatants)); } catch (e) {}
+}
+function loadCustom() {
+    try {
+        const raw = localStorage.getItem("ai_arena_custom");
+        if (raw) customCombatants = JSON.parse(raw) || [];
+    } catch (e) { customCombatants = []; }
+}
+
+function deleteCombatant(i) {
+    const entry = roster[i];
+    if (!entry || entry.kind !== "custom") return;
+    const name = entry.spec.name;
+    if (!confirm(`Delete combatant "${name}"? This removes it from your roster.`)) return;
+    const idx = customCombatants.findIndex(c => c.name === name);
+    if (idx < 0) return;
+    customCombatants.splice(idx, 1);
+    persistCustom();
+    // clear any selection / tournament slot that referenced it
+    if (selectedA && selectedA.name === name && selectedA.kind === "custom") {
+        selectedA = null; $("slot-a-name").textContent = "—";
+    }
+    if (selectedB && selectedB.name === name && selectedB.kind === "custom") {
+        selectedB = null; $("slot-b-name").textContent = "—";
+    }
+    $("run-match").disabled = !(selectedA && selectedB);
+    const tIdx = tournament.findIndex(t => t.name === name && t.kind === "custom");
+    if (tIdx >= 0) tournament.splice(tIdx, 1);
+    $("rr-count").textContent = tournament.length;
+    $("run-rr").disabled = tournament.length < 2;
+    loadStatus();
+    toast(`Combatant "${name}" deleted`);
+}
+
+function editCombatant(i) {
+    const entry = roster[i];
+    if (!entry || entry.kind !== "custom") return;
+    const s = entry.spec;
+    $("c-name").value = s.name;
+    $("c-program").value = s.behavior_program || "";
+    for (const t of traitNames) {
+        const el = document.getElementById("trait-" + t);
+        if (el) {
+            const v = (s.traits && s.traits[t] !== undefined) ? s.traits[t] : 50;
+            el.value = v;
+            const tv = document.getElementById("tv-" + t);
+            if (tv) tv.textContent = v;
+        }
+    }
+    $("editor-msg").textContent = `Editing "${s.name}" — adjust traits/program, then Save.`;
+    const nameEl = $("c-name");
+    if (nameEl) nameEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    toast(`Loaded "${s.name}" into editor`);
+}
+
+function clearEditor() {
+    $("c-name").value = ""; $("c-program").value = ""; $("editor-msg").textContent = "";
+    for (const t of traitNames) {
+        const el = document.getElementById("trait-" + t);
+        if (el) { el.value = 50; document.getElementById("tv-" + t).textContent = "50"; }
+    }
+}
+
+// ---- match ----
+async function runMatch() {
+    const box = $("match-result");
+    box.innerHTML = '<p class="muted">Fighting…</p>';
+    const body = {
+        a: selectedA, b: selectedB,
+        step_cap: parseInt($("step-cap").value, 10) || 300,
+        include_ascii: $("show-ascii").checked
+    };
+    try {
+        const r = await fetch("/api/ai-arena/match", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+        });
+        const data = await r.json();
+        if (!r.ok) { box.innerHTML = `<div class="error-box">${esc(data.error || "Match failed")}</div>`; return; }
+        renderMatchResult(data);
+        loadHistory();
+    } catch (e) {
+        box.innerHTML = `<div class="error-box">${esc(String(e))}</div>`;
+    }
+}
+
+function renderMatchResult(d) {
+    const box = $("match-result");
+    const aName = d.combatant_a.name, bName = d.combatant_b.name;
+    let headCls = "draw", headText = "DRAW";
+    if (d.winner === "A") { headCls = "win-a"; headText = `${esc(aName)} WINS`; }
+    else if (d.winner === "B") { headCls = "win-b"; headText = `${esc(bName)} WINS`; }
+    const stats = `
+        <div class="stat-grid">
+            <div class="stat"><div class="slabel">Reason</div><div class="sval">${esc(d.reason)}</div></div>
+            <div class="stat"><div class="slabel">Steps</div><div class="sval">${d.steps}/${d.step_cap}</div></div>
+            <div class="stat"><div class="slabel">A health</div><div class="sval">${d.a_health}</div></div>
+            <div class="stat"><div class="slabel">B health</div><div class="sval">${d.b_health}</div></div>
+            <div class="stat"><div class="slabel">A dmg dealt</div><div class="sval">${d.a_damage_dealt}</div></div>
+            <div class="stat"><div class="slabel">B dmg dealt</div><div class="sval">${d.b_damage_dealt}</div></div>
+        </div>`;
+    const ascii = d.ascii ? `<pre class="ascii">${esc(d.ascii)}</pre>` : "";
+    box.innerHTML = `<div class="result-headline ${headCls}">${headText}</div>${stats}${ascii}`;
+}
+
+// ---- round-robin ----
+async function runRoundRobin() {
+    const box = $("rr-result");
+    box.innerHTML = '<p class="muted">Running tournament…</p>';
+    const body = { combatants: tournament, step_cap: parseInt($("step-cap").value, 10) || 300 };
+    try {
+        const r = await fetch("/api/ai-arena/round-robin", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+        });
+        const data = await r.json();
+        if (!r.ok) { box.innerHTML = `<div class="error-box">${esc(data.error || "Tournament failed")}</div>`; return; }
+        renderStandings(data);
+        loadHistory();
+    } catch (e) {
+        box.innerHTML = `<div class="error-box">${esc(String(e))}</div>`;
+    }
+}
+
+function renderStandings(d) {
+    const box = $("rr-result");
+    const rows = d.standings.map((row, i) => `
+        <tr class="${i === 0 ? 'champ' : ''}">
+            <td>${i + 1}</td><td>${esc(row.name)}</td><td>${row.wins} W</td><td>${row.losses} L</td>
+        </tr>`).join("");
+    box.innerHTML = `<div class="result-headline win-a">🏆 Champion: ${esc(d.champion || "—")}</div>
+        <table class="standings"><tr><th>#</th><th>Combatant</th><th>Wins</th><th>Losses</th></tr>${rows}</table>`;
+}
+
+// ---- history ----
+async function loadHistory() {
+    try {
+        const r = await fetch("/api/ai-arena/matches?limit=20");
+        const data = await r.json();
+        const el = $("history");
+        if (!data.matches || !data.matches.length) { el.innerHTML = '<p class="muted">No matches yet.</p>'; return; }
+        el.innerHTML = data.matches.map(m => `
+            <div class="history-item">
+                <span class="hwin">${esc(m.combatant_a.name)} vs ${esc(m.combatant_b.name)}</span>
+                <span>→ ${m.winner === "draw" ? "draw" : esc(m.winner === "A" ? m.combatant_a.name : m.combatant_b.name)}</span>
+                <span class="muted">${m.reason} · ${m.steps} steps</span>
+            </div>`).join("");
+    } catch (e) {}
+}
+
+// ---- wire up ----
+document.querySelectorAll(".tpl-btn").forEach(btn => {
+    btn.addEventListener("click", () => { $("c-program").value = TEMPLATES[btn.dataset.tpl] || ""; });
+});
+$("save-combatant").addEventListener("click", saveCombatant);
+$("clear-editor").addEventListener("click", clearEditor);
+$("run-match").addEventListener("click", runMatch);
+$("run-rr").addEventListener("click", runRoundRobin);
+$("clear-rr").addEventListener("click", () => {
+    tournament = []; $("rr-count").textContent = "0"; $("run-rr").disabled = true; renderRoster();
+});
+
+loadCustom();
+loadStatus();
+loadHistory();
+</script>
+</body>
+</html>
